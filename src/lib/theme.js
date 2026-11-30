@@ -13,6 +13,7 @@ export const THEMES = {
     waveTop: "#C9A26B", waveBottom: "#7E8C7A",
     shadow: "0 1px 2px rgba(35,34,43,0.04)",
     effortColors: { deep: "#896D46", steady: "#697566", light: "#707086" },
+    danger: "#A25F5A",
   },
   dark: {
     bg: "#16151C", surface: "#1E1D26", ink: "#ECEAF2", inkSoft: "#A5A2B0",
@@ -21,6 +22,7 @@ export const THEMES = {
     waveTop: "#D8B47E", waveBottom: "#9DB096",
     shadow: "0 1px 2px rgba(0,0,0,0.3)",
     effortColors: { deep: "#D8B47E", steady: "#9DB096", light: "#A3A1C7" },
+    danger: "#C0716B",
   },
 };
 

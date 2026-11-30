@@ -120,6 +120,21 @@ export async function addCheckin({ localDate, colors }) {
   return data;
 }
 
+/** Deletes every palette override and every check-in for this user. */
+export async function clearAllColorData() {
+  if (!supabaseReady) {
+    localStorage.removeItem(LOCAL_PALETTE_KEY);
+    localStorage.removeItem(LOCAL_CHECKINS_KEY);
+    return;
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+
+  await supabase.from("emotion_palette").delete().eq("user_id", user.id);
+  await supabase.from("color_checkins").delete().eq("user_id", user.id);
+}
+
 export async function deleteCheckinGroup(checkinGroupId) {
   if (!supabaseReady) {
     const all = readLocal(LOCAL_CHECKINS_KEY, []);

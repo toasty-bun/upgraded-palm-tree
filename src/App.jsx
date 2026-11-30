@@ -10,11 +10,12 @@ import { THEMES, applyThemeVars } from "./lib/theme.js";
 import { loadState, saveState, clearState } from "./lib/storage.js";
 import {
   loadPaletteOverrides, savePaletteEntry,
-  loadCheckins, addCheckin, deleteCheckinGroup,
+  loadCheckins, addCheckin, deleteCheckinGroup, clearAllColorData,
 } from "./lib/colorStorage.js";
 import {
-  loadEntries, createEntry, updateEntry, deleteEntry,
+  loadEntries, createEntry, updateEntry, deleteEntry, clearAllEntries,
 } from "./lib/journalStorage.js";
+import { exportAllDataText } from "./lib/exportAll.js";
 import { supabase, supabaseReady } from "./lib/supabase.js";
 import Onboarding from "./components/Onboarding.jsx";
 import EnergyWave from "./components/EnergyWave.jsx";
@@ -25,6 +26,7 @@ import Splash from "./components/Splash.jsx";
 import ColorCheckIn from "./components/ColorCheckIn.jsx";
 import JournalView from "./components/JournalView.jsx";
 import YourRhythm from "./components/YourRhythm.jsx";
+import PrivacyPanel from "./components/PrivacyPanel.jsx";
 
 // Real clock: HOURS runs 5..23, Mon = 0.
 function clockNow() {
@@ -66,6 +68,7 @@ export default function App() {
   const [checkinsDone, setCheckinsDone] = useState([]);
   const [checkinDismissed, setCheckinDismissed] = useState([]);
   const [saveStatus, setSaveStatus] = useState("idle");
+  const [showPrivacy, setShowPrivacy] = useState(false);
 
   // ---------- Emotional color tracking (own tables, independent of `states`) ----------
   const [paletteOverrides, setPaletteOverrides] = useState([]);
@@ -118,6 +121,12 @@ export default function App() {
         if (s.chronotype) setChronotype(s.chronotype);
         if (s.mode) setMode(s.mode);
         if (typeof s.onboarded === "boolean") setOnboarded(s.onboarded);
+      } else if (supabaseReady) {
+        // A brand-new real account, not local/demo dev — start with a clean
+        // slate rather than the sample tasks and fabricated week of
+        // completions, which are a local-dev convenience, not real data.
+        setTasks([]);
+        setWeekLog([]);
       }
       setLoaded(true);
     })();
@@ -280,6 +289,33 @@ export default function App() {
     await deleteEntry(id);
   };
 
+  const handleExportAllData = () => {
+    const text = exportAllDataText({ curve, chronotype, tasks, weekLog, checkins, journalEntries });
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "tideline-data-export.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDeleteAllData = async () => {
+    await Promise.all([clearState(), clearAllColorData(), clearAllEntries()]);
+    setCurve(CURVES.between);
+    setTasks([]);
+    setWeekLog([]);
+    setChronotype(null);
+    setPaletteOverrides([]);
+    setCheckins([]);
+    setJournalEntries([]);
+    setSelected(null);
+    setLearnNote(null);
+    setLearnSource(null);
+    setPrevCurve(null);
+    setView("today");
+  };
+
   const finishOnboarding = (ct) => {
     setChronotype(ct);
     setCurve(ct ? CURVES[ct] : CURVES.between);
@@ -331,9 +367,15 @@ export default function App() {
             </h1>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <span className="mono" style={{ fontSize: 10, color: saveStatus === "error" ? "#C0716B" : t.inkFaint, letterSpacing: "0.08em" }}>
+            <span className="mono" style={{ fontSize: 10, color: saveStatus === "error" ? t.danger : t.inkFaint, letterSpacing: "0.08em" }}>
               {saveStatus === "saving" ? "SAVING…" : saveStatus === "saved" ? (supabaseReady ? "SYNCED" : "SAVED") : saveStatus === "error" ? "SAVE FAILED" : ""}
             </span>
+            <button
+              onClick={() => setShowPrivacy(true)}
+              style={{ border: "none", background: "transparent", color: t.inkFaint, fontSize: 12, padding: "0 6px" }}
+            >
+              Privacy & data
+            </button>
             {supabaseReady && (
               <button
                 onClick={signOut}
@@ -496,6 +538,15 @@ export default function App() {
         </footer>
       </div>
     </div>
+    {showPrivacy && (
+      <PrivacyPanel
+        theme={t}
+        mode={mode}
+        onClose={() => setShowPrivacy(false)}
+        onExport={handleExportAllData}
+        onDeleteAll={handleDeleteAllData}
+      />
+    )}
     </>
   );
 }

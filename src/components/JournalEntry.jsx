@@ -118,7 +118,7 @@ export default function JournalEntry({
       />
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
-        <span className="mono" style={{ fontSize: 10, letterSpacing: "0.06em", color: status === "error" ? "#C0716B" : t.inkFaint }}>
+        <span className="mono" style={{ fontSize: 10, letterSpacing: "0.06em", color: status === "error" ? t.danger : t.inkFaint }}>
           {statusLabel}
         </span>
         <button

@@ -89,6 +89,19 @@ export async function updateEntry(id, patch) {
   if (error) throw new Error(error.message);
 }
 
+/** Deletes every journal entry for this user. */
+export async function clearAllEntries() {
+  if (!supabaseReady) {
+    localStorage.removeItem(LOCAL_KEY);
+    return;
+  }
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+
+  await supabase.from("journal_entries").delete().eq("user_id", user.id);
+}
+
 export async function deleteEntry(id) {
   if (!supabaseReady) {
     writeLocal(readLocal().filter((e) => e.id !== id));

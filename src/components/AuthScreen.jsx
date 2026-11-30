@@ -81,7 +81,7 @@ export default function AuthScreen({ theme: t, mode }) {
               {status === "sending" ? "Sending…" : "Email me a sign-in link"}
             </button>
             {status === "error" && (
-              <p style={{ margin: 0, fontSize: 13, color: "#C0716B" }}>{error}</p>
+              <p style={{ margin: 0, fontSize: 13, color: t.danger }}>{error}</p>
             )}
           </form>
         )}

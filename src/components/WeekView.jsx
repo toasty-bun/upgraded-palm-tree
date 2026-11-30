@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { DAYS, EFFORT, fmtHour, summarizeWeek } from "../lib/model.js";
 
-export default function WeekView({ theme: t, weekLog, onReset }) {
+export default function WeekView({ theme: t, weekLog }) {
   const stats = useMemo(() => summarizeWeek(weekLog), [weekLog]);
   const max = Math.max(...stats.counts, 1);
   const hPct = (n) => `${(n / max) * 90}px`;
@@ -88,20 +88,10 @@ export default function WeekView({ theme: t, weekLog, onReset }) {
         </div>
       )}
 
-      <p style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: "0 0 24px" }}>
+      <p style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: 0 }}>
         These are observations, not grades. A quiet day can be exactly what a week needs.
         Completions you log in the Today view land here automatically.
       </p>
-
-      <button
-        onClick={onReset}
-        style={{
-          border: `1px solid ${t.line}`, background: "transparent", color: t.inkFaint,
-          borderRadius: 10, padding: "8px 16px", fontSize: 12,
-        }}
-      >
-        Reset demo data
-      </button>
     </section>
   );
 }

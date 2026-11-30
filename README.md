@@ -1,10 +1,18 @@
 # Tideline
 
-Schedule with your energy, not the clock.
+Life has a rhythm. Find yours.
 
-A productivity app built around one idea: humans aren't equally capable all
-day. Tideline learns your personal energy curve and matches task difficulty
-to it.
+A quiet space to understand your energy, explore your emotions, and move
+through your days at your own pace — built around four pillars:
+
+- **Energy** — understand your personal energy rhythm through the day.
+- **Emotion** — a tap-to-record color check-in, no writing required.
+- **Intention** — tasks matched to the energy they actually need.
+- **Reflection** — a private, distraction-free space to write.
+
+The original idea still holds inside the Today view: *schedule with your
+energy, not the clock* — humans aren't equally capable all day, so Tideline
+learns your personal energy curve and matches task difficulty to it.
 
 ## Run it
 
@@ -14,39 +22,69 @@ npm run dev
 ```
 
 Then open the printed local URL. `npm run build` produces a deployable
-`dist/` folder (Netlify, Vercel, Cloudflare Pages all work as-is).
+`dist/` folder (Netlify, Vercel, Cloudflare Pages, Render all work as-is).
+
+## Test it
+
+```bash
+npm test
+```
+
+Vitest covers the pure logic in `src/lib/` (energy model, emotional color
+palette, journaling) — no live Supabase project needed.
 
 ## Project layout
 
 ```
 src/
-  App.jsx                 Top-level state, persistence wiring, composition
-  index.css               Global styles (focus rings, animations, fonts)
+  App.jsx                   Top-level state, persistence wiring, composition
+  index.css                 Global styles (focus rings, animations, fonts)
   lib/
-    model.js              Energy model: curves, EMA learning, week summaries
-                          (pure functions — easy to unit test)
-    storage.js            Storage adapter (localStorage today, swap for
-                          Supabase/Firebase later without touching the app)
-    theme.js              Light/dark palettes
+    model.js                Energy model: curves, EMA learning, week summaries
+    emotion.js               Default color palette, palette-merge logic, date helpers
+    journal.js               Journal time/date formatting and plain-text export
+    storage.js                Task/energy state adapter (Supabase, falls back to localStorage)
+    colorStorage.js           Emotional color check-in + palette adapter (same dual-path pattern)
+    journalStorage.js         Journal entry adapter (same dual-path pattern)
+    supabase.js               Supabase client (undefined/no-op when not configured)
+    theme.js                  Light/dark palettes
   components/
-    Onboarding.jsx        Chronotype question -> starting curve
-    EnergyWave.jsx        The signature curve chart
-    TaskList.jsx          Tasks + add form
-    CheckIn.jsx           Twice-daily energy pulse
-    WeekView.jsx          Weekly rhythm summary
-    DemoClock.jsx         DEMO ONLY — delete when wiring real time
-    MiniCurve.jsx         Small curve preview used in onboarding
+    Onboarding.jsx           Short optional intro, then the chronotype question
+    Splash.jsx               Opening screen: brand motif + tagline
+    AuthScreen.jsx           Magic-link sign-in
+    EnergyWave.jsx           The signature curve chart
+    CheckIn.jsx              Twice-daily energy pulse
+    TaskList.jsx             Tasks + add form
+    ColorCheckIn.jsx         "What color is today?" quick check-in (Today view)
+    PaletteEditor.jsx        Rename/recolor/archive palette colors, add custom ones
+    JournalView.jsx          Day-by-day journal navigation + entries
+    JournalEntry.jsx         One autosaving journal entry
+    YourRhythm.jsx           Weekly insights + monthly color calendar (progressive disclosure)
+    WeekView.jsx             Weekly task/energy summary (used inside YourRhythm)
+    ColorCalendar.jsx        Monthly color history (used inside YourRhythm)
+    MiniCurve.jsx            Small curve preview used in onboarding
 ```
 
-## Going to production
+## Database setup (Supabase)
 
-1. **Real time** — delete `DemoClock.jsx` and derive `nowIdx`/`dayIdx` from
-   `new Date()` (sample code is in a comment at the top of that file).
-2. **Accounts + sync** — replace the three functions in `lib/storage.js`
-   with Supabase or Firebase calls. Nothing else changes.
-3. **Per-weekday curves** — store one curve per weekday keyed off `dayIdx`;
-   fall back to the overall curve while data is thin.
-4. **PWA** — add `vite-plugin-pwa` for installability on phones.
+Run these once, in order, in the Supabase SQL editor — each is idempotent:
+
+1. `supabase-setup.sql` — task/energy state (`states` table)
+2. `supabase-emotion-setup.sql` — emotional color tracking
+3. `supabase-journal-setup.sql` — journaling
+
+Without `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` set (see `.env.example`),
+every feature falls back to localStorage automatically, so local dev works
+with no Supabase project at all.
+
+## Possible next steps
+
+- **Per-weekday curves** — store one curve per weekday keyed off `dayIdx`;
+  fall back to the overall curve while data is thin.
+- **PWA** — add `vite-plugin-pwa` for installability on phones.
+- **Historical energy patterns** — "Your rhythm" currently has no stored
+  history of past curves to draw on (only the live, continuously-adjusted
+  one), so it doesn't yet show longer-term energy trends.
 
 ## The learning model
 
@@ -56,5 +94,6 @@ src/
 - Updates use an exponential moving average (20% new evidence, 80% history)
   that spills onto neighboring hours at half and one-fifth strength.
 - Self-reported check-ins are weighted slightly higher (30%).
-- Every adjustment is explained to the user and undoable. The model is a
-  tool, not a boss.
+- Every adjustment is explained to the user and undoable, and the UI
+  distinguishes a nudge inferred from a finished task from one you reported
+  directly. The model is a tool, not a boss.

@@ -20,12 +20,11 @@ import Onboarding from "./components/Onboarding.jsx";
 import EnergyWave from "./components/EnergyWave.jsx";
 import TaskList from "./components/TaskList.jsx";
 import CheckIn from "./components/CheckIn.jsx";
-import WeekView from "./components/WeekView.jsx";
 import AuthScreen from "./components/AuthScreen.jsx";
 import Splash from "./components/Splash.jsx";
 import ColorCheckIn from "./components/ColorCheckIn.jsx";
-import ColorCalendar from "./components/ColorCalendar.jsx";
 import JournalView from "./components/JournalView.jsx";
+import YourRhythm from "./components/YourRhythm.jsx";
 
 // Real clock: HOURS runs 5..23, Mon = 0.
 function clockNow() {
@@ -283,7 +282,7 @@ export default function App() {
 
   const finishOnboarding = (ct) => {
     setChronotype(ct);
-    setCurve(CURVES[ct]);
+    setCurve(ct ? CURVES[ct] : CURVES.between);
     setOnboarded(true);
   };
 
@@ -358,7 +357,7 @@ export default function App() {
         </header>
 
         <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: `1px solid ${t.line}` }}>
-          {[["today", "Today"], ["week", "Your week"], ["colors", "Colors"], ["journal", "Journal"]].map(([k, label]) => (
+          {[["today", "Today"], ["journal", "Journal"], ["rhythm", "Your rhythm"]].map(([k, label]) => (
             <button
               key={k}
               onClick={() => setView(k)}
@@ -468,18 +467,7 @@ export default function App() {
               leavingIds={leavingIds}
             />
           </>
-        ) : view === "week" ? (
-          <WeekView theme={t} weekLog={weekLog} onReset={resetAll} />
-        ) : view === "colors" ? (
-          <ColorCalendar
-            theme={t}
-            checkins={checkins}
-            month={calendarMonth}
-            onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
-            onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
-            onDeleteGroup={handleDeleteCheckin}
-          />
-        ) : (
+        ) : view === "journal" ? (
           <JournalView
             theme={t}
             entries={journalEntries}
@@ -489,6 +477,17 @@ export default function App() {
             onCreateEntry={handleCreateJournalEntry}
             onUpdateEntry={handleUpdateJournalEntry}
             onDeleteEntry={handleDeleteJournalEntry}
+          />
+        ) : (
+          <YourRhythm
+            theme={t}
+            weekLog={weekLog}
+            checkins={checkins}
+            calendarMonth={calendarMonth}
+            onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
+            onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
+            onDeleteCheckinGroup={handleDeleteCheckin}
+            onReset={resetAll}
           />
         )}
 

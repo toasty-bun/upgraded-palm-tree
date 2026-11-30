@@ -359,11 +359,18 @@ export default function App() {
 
         <header style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 36 }}>
           <div>
-            <div className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accentText, marginBottom: 12 }}>
-              TIDELINE
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+              <svg width="26" height="10" viewBox="0 0 26 10" fill="none" aria-hidden="true">
+                <path d="M1 6 C 4 2, 7 2, 10 5 S 15 8, 17 5 S 22 3, 25 4" stroke="#9EB398" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+                <path d="M1 5 C 4 8, 7 8, 10 4 S 15 1, 17 4 S 22 6, 25 5" stroke="#9B97B8" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+                <path d="M1 7 C 4 4, 7 4, 10 6 S 15 9, 17 6 S 22 4.5, 25 6" stroke="#C5A578" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              </svg>
+              <span className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accentText }}>
+                TIDELINE
+              </span>
             </div>
             <h1 style={{ fontSize: "clamp(22px, 5.5vw, 28px)", fontWeight: 500, letterSpacing: "-0.01em", margin: 0, lineHeight: 1.3 }}>
-              Schedule with your energy,<br />not the clock.
+              Life has a rhythm.<br /><span style={{ color: t.accentText }}>Find yours.</span>
             </h1>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -445,6 +452,10 @@ export default function App() {
                 onDismiss={() => setCheckinDismissed((d) => [...d, checkinSlot])}
               />
             )}
+
+            <p className="mono" style={{ fontSize: 10.5, letterSpacing: "0.1em", color: t.inkFaint, margin: "0 0 10px" }}>
+              SCHEDULE WITH YOUR ENERGY, NOT THE CLOCK
+            </p>
 
             <EnergyWave
               theme={t}

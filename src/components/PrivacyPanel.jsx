@@ -74,8 +74,8 @@ export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDele
         </h2>
         <p style={{ fontSize: 13.5, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: "0 0 24px" }}>
           Your energy curve, tasks, color check-ins, and journal entries are private to your
-          account. Nothing here is analyzed, processed by AI, or shared — and your journal is
-          never written to logs.
+          account and are never used for advertising or AI analysis. Your journal is never
+          written to logs.
         </p>
 
         <button

@@ -12,32 +12,42 @@ export default function JournalEntry({
   const [linkedGroupId, setLinkedGroupId] = useState(entry?.color_checkin_group_id ?? null);
   const [status, setStatus] = useState("idle"); // idle | saving | saved | error
   const timer = useRef(null);
+  const lastAttempt = useRef(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  const performSave = async (nextBody, nextLinkedGroupId) => {
+    lastAttempt.current = { body: nextBody, linkedGroupId: nextLinkedGroupId };
+    try {
+      if (id == null) {
+        if (!nextBody.trim()) { onDirtyChange?.(false); return; }
+        setStatus("saving");
+        const row = await onCreate(nextBody, nextLinkedGroupId);
+        setId(row.id);
+        onCreated?.(row);
+        setStatus("saved");
+      } else {
+        setStatus("saving");
+        await onUpdate(id, { body: nextBody, color_checkin_group_id: nextLinkedGroupId });
+        setStatus("saved");
+      }
+    } catch {
+      setStatus("error");
+    } finally {
+      onDirtyChange?.(false);
+    }
+  };
 
   const scheduleSave = (nextBody, nextLinkedGroupId) => {
     clearTimeout(timer.current);
     onDirtyChange?.(true);
-    timer.current = setTimeout(async () => {
-      try {
-        if (id == null) {
-          if (!nextBody.trim()) { onDirtyChange?.(false); return; }
-          setStatus("saving");
-          const row = await onCreate(nextBody, nextLinkedGroupId);
-          setId(row.id);
-          onCreated?.(row);
-          setStatus("saved");
-        } else {
-          setStatus("saving");
-          await onUpdate(id, { body: nextBody, color_checkin_group_id: nextLinkedGroupId });
-          setStatus("saved");
-        }
-      } catch {
-        setStatus("error");
-      } finally {
-        onDirtyChange?.(false);
-      }
-    }, SAVE_DELAY_MS);
+    timer.current = setTimeout(() => performSave(nextBody, nextLinkedGroupId), SAVE_DELAY_MS);
+  };
+
+  const retry = () => {
+    if (!lastAttempt.current) return;
+    onDirtyChange?.(true);
+    performSave(lastAttempt.current.body, lastAttempt.current.linkedGroupId);
   };
 
   const handleChange = (e) => {
@@ -67,10 +77,10 @@ export default function JournalEntry({
   };
 
   const statusLabel =
-    status === "saving" ? "SAVING…"
-    : status === "saved" ? "SAVED"
-    : status === "error" ? "SAVE FAILED"
-    : entry?.created_at ? formatEntryTime(entry.created_at).toUpperCase()
+    status === "saving" ? "Saving…"
+    : status === "saved" ? "Saved"
+    : status === "error" ? "Unable to save — retry"
+    : entry?.created_at ? formatEntryTime(entry.created_at)
     : "";
 
   return (
@@ -118,16 +128,31 @@ export default function JournalEntry({
       />
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
-        <span className="mono" style={{ fontSize: 10, letterSpacing: "0.06em", color: status === "error" ? t.danger : t.inkFaint }}>
-          {statusLabel}
-        </span>
-        <button
-          onClick={remove}
-          aria-label="Delete this entry"
-          style={{ border: "none", background: "transparent", color: t.inkFaint, fontSize: 12.5, padding: "2px 4px" }}
-        >
-          Delete
-        </button>
+        {status === "error" ? (
+          <button
+            onClick={retry}
+            className="mono"
+            style={{
+              border: "none", background: "transparent", color: t.danger,
+              fontSize: 10, letterSpacing: "0.06em", padding: 0, textDecoration: "underline",
+            }}
+          >
+            {statusLabel}
+          </button>
+        ) : (
+          <span className="mono" style={{ fontSize: 10, letterSpacing: "0.06em", color: t.inkFaint }}>
+            {statusLabel}
+          </span>
+        )}
+        {id != null && (
+          <button
+            onClick={remove}
+            aria-label="Delete this entry"
+            style={{ border: "none", background: "transparent", color: t.inkFaint, fontSize: 12.5, padding: "2px 4px" }}
+          >
+            Delete
+          </button>
+        )}
       </div>
     </div>
   );

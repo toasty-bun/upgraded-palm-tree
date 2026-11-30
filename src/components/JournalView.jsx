@@ -85,7 +85,8 @@ export default function JournalView({
       </div>
 
       <p style={{ textAlign: "center", fontSize: 12.5, fontWeight: 300, color: t.inkFaint, margin: "0 0 20px" }}>
-        A little space for yourself — private to you, never analyzed, never sent anywhere else.
+        A little space for yourself. Your entries are private to your account and are never used
+        for advertising or AI analysis.
       </p>
 
       {dayGroups.length > 0 && (

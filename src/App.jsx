@@ -5,8 +5,13 @@ import {
   SEED_TASKS, SEED_WEEK_LOG,
   fmtHour, applyEvidence, findWindows,
 } from "./lib/model.js";
+import { effectivePalette, groupByCheckinGroup, localDateKey } from "./lib/emotion.js";
 import { THEMES, applyThemeVars } from "./lib/theme.js";
 import { loadState, saveState, clearState } from "./lib/storage.js";
+import {
+  loadPaletteOverrides, savePaletteEntry,
+  loadCheckins, addCheckin, deleteCheckinGroup,
+} from "./lib/colorStorage.js";
 import { supabase, supabaseReady } from "./lib/supabase.js";
 import Onboarding from "./components/Onboarding.jsx";
 import EnergyWave from "./components/EnergyWave.jsx";
@@ -15,6 +20,8 @@ import CheckIn from "./components/CheckIn.jsx";
 import WeekView from "./components/WeekView.jsx";
 import AuthScreen from "./components/AuthScreen.jsx";
 import Splash from "./components/Splash.jsx";
+import ColorCheckIn from "./components/ColorCheckIn.jsx";
+import ColorCalendar from "./components/ColorCalendar.jsx";
 
 // Real clock: HOURS runs 5..23, Mon = 0.
 function clockNow() {
@@ -56,6 +63,14 @@ export default function App() {
   const [checkinsDone, setCheckinsDone] = useState([]);
   const [checkinDismissed, setCheckinDismissed] = useState([]);
   const [saveStatus, setSaveStatus] = useState("idle");
+
+  // ---------- Emotional color tracking (own tables, independent of `states`) ----------
+  const [paletteOverrides, setPaletteOverrides] = useState([]);
+  const [checkins, setCheckins] = useState([]);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
 
   useEffect(() => applyThemeVars(t), [t]);
 
@@ -102,6 +117,19 @@ export default function App() {
     return () => { cancelled = true; };
   }, [userId]);
 
+  // Color tracking has its own tables, so it loads independently of `states`.
+  useEffect(() => {
+    if (supabaseReady && !userId) return;
+    let cancelled = false;
+    (async () => {
+      const [overrides, rows] = await Promise.all([loadPaletteOverrides(), loadCheckins()]);
+      if (cancelled) return;
+      setPaletteOverrides(overrides);
+      setCheckins(rows);
+    })();
+    return () => { cancelled = true; };
+  }, [userId]);
+
   // ---------- Save (debounced) ----------
   const saveTimer = useRef(null);
   useEffect(() => {
@@ -131,6 +159,13 @@ export default function App() {
   const showCheckin =
     onboarded && view === "today" && checkinSlot &&
     !checkinsDone.includes(checkinSlot) && !checkinDismissed.includes(checkinSlot);
+
+  const palette = useMemo(() => effectivePalette(paletteOverrides), [paletteOverrides]);
+  const todaysColorGroups = useMemo(() => {
+    const todayKey = localDateKey();
+    const rows = checkins.filter((c) => c.local_date === todayKey);
+    return [...groupByCheckinGroup(rows).values()];
+  }, [checkins]);
 
   // ---------- Actions ----------
   const learn = (evidence, rate, note, source) => {
@@ -202,6 +237,21 @@ export default function App() {
 
   const bumpCurve = (i, delta) =>
     setCurve((c) => c.map((v, j) => (j === i ? Math.min(1, Math.max(0.05, v + delta)) : v)));
+
+  const handleAddCheckin = async (colors) => {
+    const rows = await addCheckin({ localDate: localDateKey(), colors });
+    setCheckins((cs) => [...cs, ...rows]);
+  };
+
+  const handleDeleteCheckin = async (groupId) => {
+    setCheckins((cs) => cs.filter((c) => c.checkin_group_id !== groupId));
+    await deleteCheckinGroup(groupId);
+  };
+
+  const handleSavePaletteEntry = async (entry) => {
+    setPaletteOverrides((ov) => [...ov.filter((o) => o.color_key !== entry.color_key), entry]);
+    await savePaletteEntry(entry);
+  };
 
   const finishOnboarding = (ct) => {
     setChronotype(ct);
@@ -280,7 +330,7 @@ export default function App() {
         </header>
 
         <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: `1px solid ${t.line}` }}>
-          {[["today", "Today"], ["week", "Your week"]].map(([k, label]) => (
+          {[["today", "Today"], ["week", "Your week"], ["colors", "Colors"]].map(([k, label]) => (
             <button
               key={k}
               onClick={() => setView(k)}
@@ -299,6 +349,16 @@ export default function App() {
 
         {view === "today" ? (
           <>
+            <ColorCheckIn
+              theme={t}
+              mode={mode}
+              palette={palette}
+              todaysGroups={todaysColorGroups}
+              onAdd={handleAddCheckin}
+              onDelete={handleDeleteCheckin}
+              onSavePaletteEntry={handleSavePaletteEntry}
+            />
+
             {showCheckin && (
               <CheckIn
                 theme={t}
@@ -370,8 +430,17 @@ export default function App() {
               leavingIds={leavingIds}
             />
           </>
-        ) : (
+        ) : view === "week" ? (
           <WeekView theme={t} weekLog={weekLog} onReset={resetAll} />
+        ) : (
+          <ColorCalendar
+            theme={t}
+            checkins={checkins}
+            month={calendarMonth}
+            onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
+            onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
+            onDeleteGroup={handleDeleteCheckin}
+          />
         )}
 
         <footer className="mono" style={{ marginTop: 56, fontSize: 10.5, color: t.inkFaint, textAlign: "center", letterSpacing: "0.1em" }}>

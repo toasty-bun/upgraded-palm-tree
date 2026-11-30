@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase.js";
+import { nativeAuthRedirectUrl } from "../lib/nativeAuth.js";
 
 export default function AuthScreen({ theme: t, mode }) {
   const [email, setEmail] = useState("");
@@ -14,7 +15,7 @@ export default function AuthScreen({ theme: t, mode }) {
     setError("");
     const { error } = await supabase.auth.signInWithOtp({
       email: addr,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: nativeAuthRedirectUrl() },
     });
     if (error) {
       setError(error.message);

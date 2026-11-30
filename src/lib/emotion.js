@@ -22,6 +22,12 @@ export function localDateKey(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+/** Add (or subtract, with a negative delta) whole days to a YYYY-MM-DD key. */
+export function addDays(dateKey, delta) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return localDateKey(new Date(y, m - 1, d + delta));
+}
+
 /**
  * Merge the built-in defaults with a user's stored overrides/additions.
  * An override whose color_key matches a default replaces its label/hex;

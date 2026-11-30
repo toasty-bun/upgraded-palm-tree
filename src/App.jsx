@@ -12,6 +12,9 @@ import {
   loadPaletteOverrides, savePaletteEntry,
   loadCheckins, addCheckin, deleteCheckinGroup,
 } from "./lib/colorStorage.js";
+import {
+  loadEntries, createEntry, updateEntry, deleteEntry,
+} from "./lib/journalStorage.js";
 import { supabase, supabaseReady } from "./lib/supabase.js";
 import Onboarding from "./components/Onboarding.jsx";
 import EnergyWave from "./components/EnergyWave.jsx";
@@ -22,6 +25,7 @@ import AuthScreen from "./components/AuthScreen.jsx";
 import Splash from "./components/Splash.jsx";
 import ColorCheckIn from "./components/ColorCheckIn.jsx";
 import ColorCalendar from "./components/ColorCalendar.jsx";
+import JournalView from "./components/JournalView.jsx";
 
 // Real clock: HOURS runs 5..23, Mon = 0.
 function clockNow() {
@@ -72,6 +76,10 @@ export default function App() {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
 
+  // ---------- Journaling (own table too) ----------
+  const [journalEntries, setJournalEntries] = useState([]);
+  const [journalDate, setJournalDate] = useState(() => localDateKey());
+
   useEffect(() => applyThemeVars(t), [t]);
 
   // Keep the clock real: refresh every minute.
@@ -117,15 +125,19 @@ export default function App() {
     return () => { cancelled = true; };
   }, [userId]);
 
-  // Color tracking has its own tables, so it loads independently of `states`.
+  // Color tracking and journaling have their own tables, so they load
+  // independently of `states`.
   useEffect(() => {
     if (supabaseReady && !userId) return;
     let cancelled = false;
     (async () => {
-      const [overrides, rows] = await Promise.all([loadPaletteOverrides(), loadCheckins()]);
+      const [overrides, rows, entries] = await Promise.all([
+        loadPaletteOverrides(), loadCheckins(), loadEntries(),
+      ]);
       if (cancelled) return;
       setPaletteOverrides(overrides);
       setCheckins(rows);
+      setJournalEntries(entries);
     })();
     return () => { cancelled = true; };
   }, [userId]);
@@ -253,6 +265,22 @@ export default function App() {
     await savePaletteEntry(entry);
   };
 
+  const handleCreateJournalEntry = async (localDate, body, colorCheckinGroupId) => {
+    const row = await createEntry({ localDate, body, colorCheckinGroupId });
+    setJournalEntries((es) => [...es, row]);
+    return row;
+  };
+
+  const handleUpdateJournalEntry = async (id, patch) => {
+    setJournalEntries((es) => es.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+    await updateEntry(id, patch);
+  };
+
+  const handleDeleteJournalEntry = async (id) => {
+    setJournalEntries((es) => es.filter((e) => e.id !== id));
+    await deleteEntry(id);
+  };
+
   const finishOnboarding = (ct) => {
     setChronotype(ct);
     setCurve(CURVES[ct]);
@@ -330,7 +358,7 @@ export default function App() {
         </header>
 
         <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: `1px solid ${t.line}` }}>
-          {[["today", "Today"], ["week", "Your week"], ["colors", "Colors"]].map(([k, label]) => (
+          {[["today", "Today"], ["week", "Your week"], ["colors", "Colors"], ["journal", "Journal"]].map(([k, label]) => (
             <button
               key={k}
               onClick={() => setView(k)}
@@ -358,6 +386,16 @@ export default function App() {
               onDelete={handleDeleteCheckin}
               onSavePaletteEntry={handleSavePaletteEntry}
             />
+
+            <button
+              onClick={() => { setJournalDate(localDateKey()); setView("journal"); }}
+              style={{
+                display: "block", margin: "-8px 0 16px", border: "none", background: "transparent",
+                color: t.accentText, fontSize: 13, fontWeight: 500, padding: 0,
+              }}
+            >
+              Write in your journal →
+            </button>
 
             {showCheckin && (
               <CheckIn
@@ -432,7 +470,7 @@ export default function App() {
           </>
         ) : view === "week" ? (
           <WeekView theme={t} weekLog={weekLog} onReset={resetAll} />
-        ) : (
+        ) : view === "colors" ? (
           <ColorCalendar
             theme={t}
             checkins={checkins}
@@ -440,6 +478,17 @@ export default function App() {
             onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
             onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
             onDeleteGroup={handleDeleteCheckin}
+          />
+        ) : (
+          <JournalView
+            theme={t}
+            entries={journalEntries}
+            checkins={checkins}
+            selectedDate={journalDate}
+            onChangeDate={setJournalDate}
+            onCreateEntry={handleCreateJournalEntry}
+            onUpdateEntry={handleUpdateJournalEntry}
+            onDeleteEntry={handleDeleteJournalEntry}
           />
         )}
 

@@ -19,6 +19,36 @@ export default function WeekView({ theme: t, weekLog }) {
       ].filter(Boolean)
     : [];
 
+  if (!stats.hasData) {
+    return (
+      <section className="soft-in">
+        <div style={{
+          background: t.surface, border: `1px solid ${t.line}`, borderRadius: 16,
+          padding: "36px 24px", marginBottom: 20, boxShadow: t.shadow,
+          textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center",
+        }}>
+          <svg width="96" height="26" viewBox="0 0 96 26" fill="none" style={{ marginBottom: 18 }} aria-hidden="true">
+            <path
+              d="M2 15 C 13 4, 22 4, 32 13 S 52 24, 62 13 S 84 5, 94 11"
+              stroke={t.accent} strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.7"
+            />
+          </svg>
+          <h3 style={{ fontSize: 16, fontWeight: 500, margin: "0 0 8px", color: t.ink }}>
+            Your rhythm starts here.
+          </h3>
+          <p style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: 0, maxWidth: 320 }}>
+            As you move through your days, your patterns will begin to take shape here.
+          </p>
+        </div>
+
+        <p style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: 0 }}>
+          These are observations, not grades. A quiet day can be exactly what a week needs.
+          Completions you log in the Today view land here automatically.
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section className="soft-in">
       <div
@@ -59,34 +89,23 @@ export default function WeekView({ theme: t, weekLog }) {
         </div>
       </div>
 
-      {stats.hasData ? (
-        <div className="week-cards" style={{ marginBottom: 20 }}>
-          {cards.map((card) => (
-            <div
-              key={card.label}
-              style={{
-                background: t.surface, border: `1px solid ${t.line}`, borderRadius: 14,
-                padding: "16px 18px", boxShadow: t.shadow,
-              }}
-            >
-              <div className="mono" style={{ fontSize: 10, letterSpacing: "0.12em", color: t.inkFaint, marginBottom: 8 }}>
-                {card.label}
-              </div>
-              <div style={{ fontSize: 22, fontWeight: 500, marginBottom: 4 }}>{card.value}</div>
-              <div style={{ fontSize: 12, fontWeight: 300, color: t.inkSoft }}>{card.note}</div>
+      <div className="week-cards" style={{ marginBottom: 20 }}>
+        {cards.map((card) => (
+          <div
+            key={card.label}
+            style={{
+              background: t.surface, border: `1px solid ${t.line}`, borderRadius: 14,
+              padding: "16px 18px", boxShadow: t.shadow,
+            }}
+          >
+            <div className="mono" style={{ fontSize: 10, letterSpacing: "0.12em", color: t.inkFaint, marginBottom: 8 }}>
+              {card.label}
             </div>
-          ))}
-        </div>
-      ) : (
-        <div style={{
-          background: t.surface, border: `1px solid ${t.line}`, borderRadius: 14,
-          padding: "18px 20px", marginBottom: 20, boxShadow: t.shadow,
-        }}>
-          <p style={{ margin: 0, fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6 }}>
-            Nothing logged yet this week. Check a task off from Today and your patterns will start showing up here.
-          </p>
-        </div>
-      )}
+            <div style={{ fontSize: 22, fontWeight: 500, marginBottom: 4 }}>{card.value}</div>
+            <div style={{ fontSize: 12, fontWeight: 300, color: t.inkSoft }}>{card.note}</div>
+          </div>
+        ))}
+      </div>
 
       <p style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: 0 }}>
         These are observations, not grades. A quiet day can be exactly what a week needs.

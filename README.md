@@ -24,6 +24,13 @@ npm run dev
 Then open the printed local URL. `npm run build` produces a deployable
 `dist/` folder (Netlify, Vercel, Cloudflare Pages, Render all work as-is).
 
+Tideline is an installable PWA (manifest + service worker via
+`vite-plugin-pwa`, configured in `vite.config.js`). The service worker only
+ever caches the static app shell (JS/CSS/HTML/icons/fonts) — never Supabase
+responses, journal content, check-ins, or auth tokens. The dev server
+(`npm run dev`) doesn't run the service worker; to see real PWA behavior
+(install prompt, offline banner, update banner), use `npm run build && npm run preview`.
+
 ## Test it
 
 ```bash

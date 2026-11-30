@@ -145,7 +145,8 @@ export default function Onboarding({ theme: t, mode, onFinish }) {
     <div
       style={{
         minHeight: "100vh", background: t.bg, color: t.ink,
-        display: "flex", alignItems: "center", justifyContent: "center", padding: 24,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))",
       }}
     >
       {step === "intro" ? (

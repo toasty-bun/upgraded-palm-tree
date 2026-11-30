@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tideline</string>
+    <string name="title_activity_main">Tideline</string>
+    <string name="package_name">com.tidelineapp.app</string>
+    <string name="custom_url_scheme">com.tidelineapp.app</string>
+</resources>

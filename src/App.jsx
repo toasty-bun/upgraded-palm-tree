@@ -16,6 +16,7 @@ import {
   loadEntries, createEntry, updateEntry, deleteEntry, clearAllEntries,
 } from "./lib/journalStorage.js";
 import { exportAllDataText } from "./lib/exportAll.js";
+import { deleteAccount } from "./lib/accountDeletion.js";
 import { supabase, supabaseReady } from "./lib/supabase.js";
 import Onboarding from "./components/Onboarding.jsx";
 import EnergyWave from "./components/EnergyWave.jsx";
@@ -319,6 +320,11 @@ export default function App() {
     setView("today");
   };
 
+  const handleDeleteAccount = async () => {
+    await deleteAccount();
+    await signOut();
+  };
+
   const finishOnboarding = (ct) => {
     setChronotype(ct);
     setCurve(ct ? CURVES[ct] : CURVES.between);
@@ -570,6 +576,7 @@ export default function App() {
         onClose={() => setShowPrivacy(false)}
         onExport={handleExportAllData}
         onDeleteAll={handleDeleteAllData}
+        onDeleteAccount={supabaseReady ? handleDeleteAccount : null}
       />
     )}
     </>

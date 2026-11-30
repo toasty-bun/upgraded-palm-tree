@@ -55,7 +55,8 @@ export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDele
       onClick={onClose}
       style={{
         position: "fixed", inset: 0, zIndex: 200, background: "rgba(20,19,24,0.4)",
-        display: "flex", alignItems: "center", justifyContent: "center", padding: 24,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))",
       }}
     >
       <div

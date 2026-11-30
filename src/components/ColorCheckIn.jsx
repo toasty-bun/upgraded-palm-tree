@@ -79,7 +79,7 @@ export default function ColorCheckIn({ theme: t, mode, palette, todaysGroups, on
         <PaletteEditor theme={t} mode={mode} palette={palette} onSave={onSavePaletteEntry} />
       ) : (
         <>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 10 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 10 }}>
             {palette.map((c) => {
               const isSel = selected.includes(c.key);
               return (
@@ -94,7 +94,7 @@ export default function ColorCheckIn({ theme: t, mode, palette, todaysGroups, on
                     aria-label={`${c.label}${isSel ? ", selected" : ""}`}
                     title={c.label}
                     style={{
-                      width: 38, height: 38, borderRadius: 999, background: c.hex,
+                      width: 44, height: 44, borderRadius: 999, background: c.hex,
                       border: `3px solid ${isSel ? t.ink : "transparent"}`,
                       boxShadow: isSel ? `0 0 0 1px ${t.line}` : "none",
                       transform: isSel ? "scale(1.08)" : "none",
@@ -105,10 +105,10 @@ export default function ColorCheckIn({ theme: t, mode, palette, todaysGroups, on
                     <span
                       aria-hidden="true"
                       style={{
-                        position: "absolute", bottom: -2, right: -2, width: 16, height: 16,
+                        position: "absolute", bottom: -2, right: -2, width: 18, height: 18,
                         borderRadius: 999, background: t.ink, color: t.bg,
                         display: "flex", alignItems: "center", justifyContent: "center",
-                        fontSize: 10, lineHeight: 1, border: `1.5px solid ${t.surface}`,
+                        fontSize: 11, lineHeight: 1, border: `1.5px solid ${t.surface}`,
                       }}
                     >
                       ✓

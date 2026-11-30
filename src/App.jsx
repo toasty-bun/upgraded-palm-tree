@@ -49,6 +49,7 @@ export default function App() {
   const [view, setView] = useState("today");
   const [prevCurve, setPrevCurve] = useState(null);
   const [learnNote, setLearnNote] = useState(null);
+  const [learnSource, setLearnSource] = useState(null);
   const [recentHours, setRecentHours] = useState([]);
   const [selected, setSelected] = useState(null);
   const [editMode, setEditMode] = useState(false);
@@ -132,26 +133,29 @@ export default function App() {
     !checkinsDone.includes(checkinSlot) && !checkinDismissed.includes(checkinSlot);
 
   // ---------- Actions ----------
-  const learn = (evidence, rate, note) => {
+  const learn = (evidence, rate, note, source) => {
     setPrevCurve(curve);
     const { next, touched } = applyEvidence(curve, nowIdx, evidence, rate);
     setCurve(next);
     setRecentHours(touched);
     setLearnNote(note);
+    setLearnSource(source);
   };
 
   const learnFromTask = (effort) => {
     const ev = EFFORT[effort].evidence;
     const dir = ev > curve[nowIdx] ? "raised" : "eased";
     learn(ev, LEARN_RATE,
-      `You finished ${EFFORT[effort].label.toLowerCase()} around ${fmtHour(hourNow)} — ${dir} your curve there a touch.`);
+      `You finished ${EFFORT[effort].label.toLowerCase()} around ${fmtHour(hourNow)} — inferred your energy from that and ${dir} your curve there a touch.`,
+      "task");
     setWeekLog((l) => [...l, [dayIdx, nowIdx, effort]]);
   };
 
   const learnFromCheckin = (level) => {
     const dir = level.value > curve[nowIdx] ? "raised" : "eased";
     learn(level.value, CHECKIN_RATE,
-      `You said your energy felt ${level.label.toLowerCase()} around ${fmtHour(hourNow)} — ${dir} your curve there.`);
+      `You said your energy felt ${level.label.toLowerCase()} around ${fmtHour(hourNow)} — ${dir} your curve there.`,
+      "checkin");
     setCheckinsDone((c) => [...c, checkinSlot]);
   };
 
@@ -159,6 +163,7 @@ export default function App() {
     if (prevCurve) setCurve(prevCurve);
     setPrevCurve(null);
     setLearnNote(null);
+    setLearnSource(null);
     setRecentHours([]);
   };
 
@@ -208,7 +213,7 @@ export default function App() {
     await clearState();
     setCurve(CURVES.between); setTasks(SEED_TASKS); setWeekLog(SEED_WEEK_LOG);
     setChronotype(null); setOnboarded(false); setMode("light");
-    setSelected(null); setLearnNote(null); setPrevCurve(null);
+    setSelected(null); setLearnNote(null); setLearnSource(null); setPrevCurve(null);
     setCheckinsDone([]); setCheckinDismissed([]); setView("today");
   };
 
@@ -239,12 +244,12 @@ export default function App() {
     <div style={{ minHeight: "100vh", background: t.bg, color: t.ink, transition: "background 240ms ease, color 240ms ease" }}>
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "56px 24px 48px" }}>
 
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 36 }}>
+        <header style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 36 }}>
           <div>
-            <div className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accent, marginBottom: 12 }}>
+            <div className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accentText, marginBottom: 12 }}>
               TIDELINE
             </div>
-            <h1 style={{ fontSize: 28, fontWeight: 500, letterSpacing: "-0.01em", margin: 0, lineHeight: 1.3 }}>
+            <h1 style={{ fontSize: "clamp(22px, 5.5vw, 28px)", fontWeight: 500, letterSpacing: "-0.01em", margin: 0, lineHeight: 1.3 }}>
               Schedule with your energy,<br />not the clock.
             </h1>
           </div>
@@ -311,6 +316,7 @@ export default function App() {
               minEnergy={minEnergy}
               selColor={selColor}
               recentHours={recentHours}
+              lastSource={learnSource}
               editMode={editMode}
               onToggleEdit={() => setEditMode((e) => !e)}
               onBump={bumpCurve}
@@ -322,11 +328,11 @@ export default function App() {
                 background: t.accentSoft, display: "flex", alignItems: "center", gap: 12,
               }}>
                 <span style={{ fontSize: 13, color: t.ink, fontWeight: 300, flex: 1 }}>
-                  <span style={{ fontWeight: 500, color: t.accent }}>Learned · </span>{learnNote}
+                  <span style={{ fontWeight: 500, color: t.accentText }}>Learned · </span>{learnNote}
                 </span>
                 <button
                   onClick={undoLearn}
-                  style={{ border: "none", background: "transparent", color: t.accent, fontSize: 13, fontWeight: 500, whiteSpace: "nowrap" }}
+                  style={{ border: "none", background: "transparent", color: t.accentText, fontSize: 13, fontWeight: 500, whiteSpace: "nowrap" }}
                 >
                   Undo
                 </button>

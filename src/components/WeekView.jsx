@@ -6,16 +6,18 @@ export default function WeekView({ theme: t, weekLog, onReset }) {
   const max = Math.max(...stats.counts, 1);
   const hPct = (n) => `${(n / max) * 90}px`;
 
-  const cards = [
-    stats.avgDeepHour != null && {
-      label: "DEEP WORK CENTER",
-      value: fmtHour(stats.avgDeepHour),
-      note: "when your deep focus tends to land",
-    },
-    { label: "FULLEST DAY", value: stats.bestDay, note: "most completions this week" },
-    { label: "QUIETEST DAY", value: stats.quietDay, note: "lightest day — maybe by design" },
-    { label: "DEEP SESSIONS", value: String(stats.totalDeep), note: "deep-focus tasks finished" },
-  ].filter(Boolean);
+  const cards = stats.hasData
+    ? [
+        stats.avgDeepHour != null && {
+          label: "DEEP WORK CENTER",
+          value: fmtHour(stats.avgDeepHour),
+          note: "when your deep focus tends to land",
+        },
+        { label: "FULLEST DAY", value: stats.bestDay, note: "most completions this week" },
+        { label: "QUIETEST DAY", value: stats.quietDay, note: "lightest day — maybe by design" },
+        { label: "DEEP SESSIONS", value: String(stats.totalDeep), note: "deep-focus tasks finished" },
+      ].filter(Boolean)
+    : [];
 
   return (
     <section className="soft-in">
@@ -57,23 +59,34 @@ export default function WeekView({ theme: t, weekLog, onReset }) {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12, marginBottom: 20 }}>
-        {cards.map((card) => (
-          <div
-            key={card.label}
-            style={{
-              background: t.surface, border: `1px solid ${t.line}`, borderRadius: 14,
-              padding: "16px 18px", boxShadow: t.shadow,
-            }}
-          >
-            <div className="mono" style={{ fontSize: 10, letterSpacing: "0.12em", color: t.inkFaint, marginBottom: 8 }}>
-              {card.label}
+      {stats.hasData ? (
+        <div className="week-cards" style={{ marginBottom: 20 }}>
+          {cards.map((card) => (
+            <div
+              key={card.label}
+              style={{
+                background: t.surface, border: `1px solid ${t.line}`, borderRadius: 14,
+                padding: "16px 18px", boxShadow: t.shadow,
+              }}
+            >
+              <div className="mono" style={{ fontSize: 10, letterSpacing: "0.12em", color: t.inkFaint, marginBottom: 8 }}>
+                {card.label}
+              </div>
+              <div style={{ fontSize: 22, fontWeight: 500, marginBottom: 4 }}>{card.value}</div>
+              <div style={{ fontSize: 12, fontWeight: 300, color: t.inkSoft }}>{card.note}</div>
             </div>
-            <div style={{ fontSize: 22, fontWeight: 500, marginBottom: 4 }}>{card.value}</div>
-            <div style={{ fontSize: 12, fontWeight: 300, color: t.inkSoft }}>{card.note}</div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : (
+        <div style={{
+          background: t.surface, border: `1px solid ${t.line}`, borderRadius: 14,
+          padding: "18px 20px", marginBottom: 20, boxShadow: t.shadow,
+        }}>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6 }}>
+            Nothing logged yet this week. Check a task off from Today and your patterns will start showing up here.
+          </p>
+        </div>
+      )}
 
       <p style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: "0 0 24px" }}>
         These are observations, not grades. A quiet day can be exactly what a week needs.

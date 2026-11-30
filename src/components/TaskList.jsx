@@ -40,7 +40,7 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
         <button
           onClick={add}
           style={{
-            borderRadius: 10, border: "none", background: t.accent,
+            borderRadius: 10, border: "none", background: mode === "light" ? t.accentText : t.accent,
             color: mode === "light" ? "#FFFFFF" : "#16151C",
             padding: "10px 20px", fontSize: 14, fontWeight: 500,
           }}
@@ -59,8 +59,14 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
               className={`task task-row${leavingIds.includes(task.id) ? " leaving" : ""}`}
               tabIndex={0}
               role="button"
+              aria-pressed={isSel}
               onClick={() => onSelect(isSel ? null : task.id)}
-              onKeyDown={(e) => e.key === "Enter" && onSelect(isSel ? null : task.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(isSel ? null : task.id);
+                }
+              }}
               style={{
                 display: "flex", alignItems: "center", gap: 14,
                 padding: "14px 16px", cursor: "pointer",
@@ -73,6 +79,7 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
               <input
                 type="checkbox"
                 checked={task.done}
+                aria-label={`Mark "${task.name}" done`}
                 onClick={(e) => e.stopPropagation()}
                 onChange={() => onToggleDone(task)}
                 style={{ accentColor: t.accent }}

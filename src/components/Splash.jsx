@@ -35,7 +35,7 @@ export default function Splash({ theme: t, ready, minMs = 1400, onDone }) {
           stroke={t.waveTop} strokeWidth="2" strokeLinecap="round" fill="none"
         />
       </svg>
-      <div className="mono splash-in" style={{ fontSize: 13, letterSpacing: "0.32em", color: t.accent, marginBottom: 12 }}>
+      <div className="mono splash-in" style={{ fontSize: 13, letterSpacing: "0.32em", color: t.accentText, marginBottom: 12 }}>
         TIDELINE
       </div>
       <div className="splash-in" style={{ fontSize: 15, fontWeight: 300, color: t.inkSoft, animationDelay: "200ms" }}>

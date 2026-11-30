@@ -42,12 +42,12 @@ export default function AuthScreen({ theme: t, mode }) {
 
         {status === "sent" ? (
           <div style={{ padding: "16px 18px", borderRadius: 12, background: t.accentSoft, fontSize: 14, lineHeight: 1.6 }}>
-            <span style={{ fontWeight: 500, color: t.accent }}>Check your inbox.</span>{" "}
+            <span style={{ fontWeight: 500, color: t.accentText }}>Check your inbox.</span>{" "}
             We sent a sign-in link to {email.trim()}. You can close this tab once you've clicked it.
             <div style={{ marginTop: 12 }}>
               <button
                 onClick={() => setStatus("idle")}
-                style={{ border: "none", background: "transparent", color: t.accent, fontSize: 13, fontWeight: 500, padding: 0 }}
+                style={{ border: "none", background: "transparent", color: t.accentText, fontSize: 13, fontWeight: 500, padding: 0 }}
               >
                 Use a different email
               </button>
@@ -72,7 +72,7 @@ export default function AuthScreen({ theme: t, mode }) {
               type="submit"
               disabled={status === "sending"}
               style={{
-                borderRadius: 10, border: "none", background: t.accent,
+                borderRadius: 10, border: "none", background: mode === "light" ? t.accentText : t.accent,
                 color: mode === "light" ? "#FFFFFF" : "#16151C",
                 padding: "12px 20px", fontSize: 15, fontWeight: 500,
                 opacity: status === "sending" ? 0.6 : 1,

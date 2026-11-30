@@ -51,7 +51,7 @@ export default function Onboarding({ theme: t, mode, onFinish }) {
           style={{
             width: "100%", marginTop: 20, padding: "13px 0", borderRadius: 12,
             border: "none", fontSize: 15, fontWeight: 500,
-            background: chronotype ? t.accent : t.line,
+            background: chronotype ? (mode === "light" ? t.accentText : t.accent) : t.line,
             color: chronotype ? (mode === "light" ? "#FFF" : "#16151C") : t.inkFaint,
             cursor: chronotype ? "pointer" : "default", transition: "background 200ms ease",
           }}

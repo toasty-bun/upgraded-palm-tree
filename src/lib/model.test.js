@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   HOURS, DAYS, NEIGHBOR_FALLOFF,
-  fmtHour, applyEvidence, findWindows, summarizeWeek,
+  fmtHour, applyEvidence, findWindows, summarizeWeek, describeCurve,
 } from "./model.js";
 
 describe("fmtHour", () => {
@@ -104,14 +104,34 @@ describe("summarizeWeek", () => {
     expect(stats.avgDeepHour).toBe(HOURS[11]);
   });
 
-  it("handles an empty week without throwing", () => {
+  it("signals no data instead of defaulting best/quiet day to Monday", () => {
     const stats = summarizeWeek([]);
     expect(stats.avgDeepHour).toBeNull();
     expect(stats.totalDeep).toBe(0);
     expect(stats.counts.every((c) => c === 0)).toBe(true);
-    // Documents current behavior: with an all-zero tie, indexOf picks day 0
-    // for both "best" and "quiet" rather than signaling "no data".
-    expect(stats.bestDay).toBe(DAYS[0]);
+    expect(stats.hasData).toBe(false);
+    expect(stats.bestDay).toBeNull();
+    expect(stats.quietDay).toBeNull();
+  });
+
+  it("reports hasData true once there's any completion", () => {
+    const stats = summarizeWeek([[2, 9, "light"]]);
+    expect(stats.hasData).toBe(true);
+    expect(stats.bestDay).toBe(DAYS[2]);
     expect(stats.quietDay).toBe(DAYS[0]);
+  });
+});
+
+describe("describeCurve", () => {
+  it("names the peak and dip hours", () => {
+    const curve = HOURS.map(() => 0.5);
+    curve[2] = 0.95; // HOURS[2] = 7
+    curve[10] = 0.1; // HOURS[10] = 15
+    expect(describeCurve(curve)).toBe("Highest near 7AM, lowest near 3PM.");
+  });
+
+  it("describes a flat curve without naming a single hour", () => {
+    const curve = HOURS.map(() => 0.6);
+    expect(describeCurve(curve)).toBe("Fairly even through the day so far.");
   });
 });

@@ -84,6 +84,34 @@ Without `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` set (see `.env.example`),
 every feature falls back to localStorage automatically, so local dev works
 with no Supabase project at all.
 
+### Account deletion (Edge Function)
+
+"Delete all my data" in the in-app Privacy panel wipes the four tables above
+but leaves the underlying Supabase Auth user in place. "Delete my account"
+goes further and removes the account itself — required for app store
+listings (App Store Review Guideline 5.1.1(v)). It's implemented as a
+Supabase Edge Function, `supabase/functions/delete-account`, since deleting
+an auth user needs the service-role key, which must never reach client code.
+
+Deploy it once per Supabase project:
+
+```bash
+npx supabase login
+npx supabase link --project-ref YOUR-PROJECT-ID
+npx supabase functions deploy delete-account
+```
+
+No extra environment variables to set — `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically inside every
+Supabase Edge Function. Once deployed, "Delete my account" in the app works
+immediately — the client calls it by function name
+(`supabase.functions.invoke("delete-account")`), which resolves to your
+project automatically from `VITE_SUPABASE_URL`.
+
+Each of the four tables already has `references auth.users(id) on delete
+cascade`, so deleting the auth user alone removes all of that user's rows —
+no separate data wipe is needed before or after.
+
 ## Possible next steps
 
 - **Per-weekday curves** — store one curve per weekday keyed off `dayIdx`;

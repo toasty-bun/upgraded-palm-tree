@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDeleteAll }) {
+export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDeleteAll, onDeleteAccount }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmingAccount, setConfirmingAccount] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [accountError, setAccountError] = useState("");
   const dialogRef = useRef(null);
   const previouslyFocused = useRef(null);
 
@@ -49,6 +52,18 @@ export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDele
     onClose();
   };
 
+  const handleDeleteAccount = async () => {
+    setDeletingAccount(true);
+    setAccountError("");
+    try {
+      await onDeleteAccount();
+      onClose();
+    } catch (err) {
+      setAccountError(err?.message || "Couldn't delete your account. Please try again.");
+      setDeletingAccount(false);
+    }
+  };
+
   return (
     <div
       role="presentation"
@@ -73,11 +88,19 @@ export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDele
         <h2 style={{ fontSize: 18, fontWeight: 500, margin: "0 0 12px", color: t.ink }}>
           Privacy & your data
         </h2>
-        <p style={{ fontSize: 13.5, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: "0 0 24px" }}>
+        <p style={{ fontSize: 13.5, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: "0 0 10px" }}>
           Your energy curve, tasks, color check-ins, and journal entries are private to your
           account and are never used for advertising or AI analysis. Your journal is never
           written to logs.
         </p>
+        <a
+          href="/privacy.html"
+          target="_blank"
+          rel="noreferrer"
+          style={{ display: "inline-block", fontSize: 12.5, color: t.accentText, marginBottom: 24 }}
+        >
+          Read the full privacy policy →
+        </a>
 
         <button
           onClick={onExport}
@@ -127,6 +150,60 @@ export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDele
                 Cancel
               </button>
             </div>
+          </div>
+        )}
+
+        {onDeleteAccount && (
+          <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px solid ${t.line}` }}>
+            <p className="mono" style={{ fontSize: 10.5, letterSpacing: "0.12em", color: t.inkFaint, margin: "0 0 10px" }}>
+              ACCOUNT
+            </p>
+            {!confirmingAccount ? (
+              <button
+                onClick={() => setConfirmingAccount(true)}
+                style={{
+                  display: "block", width: "100%", padding: "11px 0", borderRadius: 10,
+                  border: `1px solid ${t.danger}`, background: "transparent", color: t.danger, fontSize: 13.5, fontWeight: 500,
+                }}
+              >
+                Delete my account
+              </button>
+            ) : (
+              <div style={{ padding: "14px 16px", borderRadius: 10, background: t.accentSoft }}>
+                <p style={{ margin: "0 0 12px", fontSize: 13, color: t.ink, lineHeight: 1.5 }}>
+                  This permanently deletes your account and everything in it — your energy
+                  curve, tasks, color check-ins, and journal entries. Unlike "Delete all my
+                  data," you won't be able to sign back in with this email afterward. This
+                  can't be undone.
+                </p>
+                {accountError && (
+                  <p style={{ margin: "0 0 12px", fontSize: 12.5, color: t.danger }}>{accountError}</p>
+                )}
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button
+                    onClick={handleDeleteAccount}
+                    disabled={deletingAccount}
+                    style={{
+                      flex: 1, padding: "9px 0", borderRadius: 8, border: "none",
+                      background: t.danger, color: mode === "light" ? "#FFFFFF" : "#16151C",
+                      fontSize: 13, fontWeight: 500, opacity: deletingAccount ? 0.7 : 1,
+                    }}
+                  >
+                    {deletingAccount ? "Deleting…" : "Yes, delete my account"}
+                  </button>
+                  <button
+                    onClick={() => { setConfirmingAccount(false); setAccountError(""); }}
+                    disabled={deletingAccount}
+                    style={{
+                      flex: 1, padding: "9px 0", borderRadius: 8, border: `1px solid ${t.line}`,
+                      background: "transparent", color: t.inkSoft, fontSize: 13,
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

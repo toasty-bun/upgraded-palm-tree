@@ -27,7 +27,8 @@ export default function AuthScreen({ theme: t, mode }) {
   return (
     <div style={{
       minHeight: "100vh", background: t.bg, color: t.ink,
-      display: "flex", alignItems: "center", justifyContent: "center", padding: 24,
+      display: "flex", alignItems: "center", justifyContent: "center",
+      padding: "max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))",
     }}>
       <div className="soft-in" style={{ width: "100%", maxWidth: 400 }}>
         <div className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accent, marginBottom: 16 }}>

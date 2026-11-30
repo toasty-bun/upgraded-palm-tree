@@ -30,7 +30,8 @@ export default function Splash({ theme: t, ready, minMs = 1400, onDone }) {
         position: "fixed", inset: 0, zIndex: 100, background: t.bg, color: t.ink,
         display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
         opacity: leaving ? 0 : 1, transition: "opacity 560ms ease",
-        pointerEvents: leaving ? "none" : "auto", padding: 24, textAlign: "center",
+        pointerEvents: leaving ? "none" : "auto", textAlign: "center",
+        padding: "max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left))",
       }}
     >
       <svg width="120" height="36" viewBox="0 0 120 36" fill="none" style={{ marginBottom: 22 }}>

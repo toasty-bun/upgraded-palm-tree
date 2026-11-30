@@ -24,6 +24,9 @@ import CheckIn from "./components/CheckIn.jsx";
 import AuthScreen from "./components/AuthScreen.jsx";
 import Splash from "./components/Splash.jsx";
 import ColorCheckIn from "./components/ColorCheckIn.jsx";
+import InstallPrompt from "./components/InstallPrompt.jsx";
+import UpdateBanner from "./components/UpdateBanner.jsx";
+import OfflineBanner from "./components/OfflineBanner.jsx";
 import JournalView from "./components/JournalView.jsx";
 import YourRhythm from "./components/YourRhythm.jsx";
 import PrivacyPanel from "./components/PrivacyPanel.jsx";
@@ -354,8 +357,14 @@ export default function App() {
   return (
     <>
     {splash}
-    <div style={{ minHeight: "100vh", background: t.bg, color: t.ink, transition: "background 240ms ease, color 240ms ease" }}>
-      <div style={{ maxWidth: 720, margin: "0 auto", padding: "56px 24px 48px" }}>
+    <div style={{
+      minHeight: "100vh", background: t.bg, color: t.ink, transition: "background 240ms ease, color 240ms ease",
+      paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)",
+    }}>
+      <div style={{
+        maxWidth: 720, margin: "0 auto", padding: "56px 24px 48px",
+        paddingLeft: "max(24px, env(safe-area-inset-left))", paddingRight: "max(24px, env(safe-area-inset-right))",
+      }}>
 
         <header style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 36 }}>
           <div>
@@ -405,6 +414,9 @@ export default function App() {
           </div>
         </header>
 
+        <UpdateBanner theme={t} />
+        <OfflineBanner theme={t} />
+
         <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: `1px solid ${t.line}` }}>
           {[["today", "Today"], ["journal", "Journal"], ["rhythm", "Your rhythm"]].map(([k, label]) => (
             <button
@@ -425,6 +437,8 @@ export default function App() {
 
         {view === "today" ? (
           <>
+            <InstallPrompt theme={t} mode={mode} />
+
             <ColorCheckIn
               theme={t}
               mode={mode}

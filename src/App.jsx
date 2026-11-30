@@ -5,16 +5,28 @@ import {
   SEED_TASKS, SEED_WEEK_LOG,
   fmtHour, applyEvidence, findWindows,
 } from "./lib/model.js";
+import { effectivePalette, groupByCheckinGroup, localDateKey } from "./lib/emotion.js";
 import { THEMES, applyThemeVars } from "./lib/theme.js";
 import { loadState, saveState, clearState } from "./lib/storage.js";
+import {
+  loadPaletteOverrides, savePaletteEntry,
+  loadCheckins, addCheckin, deleteCheckinGroup, clearAllColorData,
+} from "./lib/colorStorage.js";
+import {
+  loadEntries, createEntry, updateEntry, deleteEntry, clearAllEntries,
+} from "./lib/journalStorage.js";
+import { exportAllDataText } from "./lib/exportAll.js";
 import { supabase, supabaseReady } from "./lib/supabase.js";
 import Onboarding from "./components/Onboarding.jsx";
 import EnergyWave from "./components/EnergyWave.jsx";
 import TaskList from "./components/TaskList.jsx";
 import CheckIn from "./components/CheckIn.jsx";
-import WeekView from "./components/WeekView.jsx";
 import AuthScreen from "./components/AuthScreen.jsx";
 import Splash from "./components/Splash.jsx";
+import ColorCheckIn from "./components/ColorCheckIn.jsx";
+import JournalView from "./components/JournalView.jsx";
+import YourRhythm from "./components/YourRhythm.jsx";
+import PrivacyPanel from "./components/PrivacyPanel.jsx";
 
 // Real clock: HOURS runs 5..23, Mon = 0.
 function clockNow() {
@@ -49,12 +61,26 @@ export default function App() {
   const [view, setView] = useState("today");
   const [prevCurve, setPrevCurve] = useState(null);
   const [learnNote, setLearnNote] = useState(null);
+  const [learnSource, setLearnSource] = useState(null);
   const [recentHours, setRecentHours] = useState([]);
   const [selected, setSelected] = useState(null);
   const [editMode, setEditMode] = useState(false);
   const [checkinsDone, setCheckinsDone] = useState([]);
   const [checkinDismissed, setCheckinDismissed] = useState([]);
   const [saveStatus, setSaveStatus] = useState("idle");
+  const [showPrivacy, setShowPrivacy] = useState(false);
+
+  // ---------- Emotional color tracking (own tables, independent of `states`) ----------
+  const [paletteOverrides, setPaletteOverrides] = useState([]);
+  const [checkins, setCheckins] = useState([]);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+
+  // ---------- Journaling (own table too) ----------
+  const [journalEntries, setJournalEntries] = useState([]);
+  const [journalDate, setJournalDate] = useState(() => localDateKey());
 
   useEffect(() => applyThemeVars(t), [t]);
 
@@ -95,8 +121,31 @@ export default function App() {
         if (s.chronotype) setChronotype(s.chronotype);
         if (s.mode) setMode(s.mode);
         if (typeof s.onboarded === "boolean") setOnboarded(s.onboarded);
+      } else if (supabaseReady) {
+        // A brand-new real account, not local/demo dev — start with a clean
+        // slate rather than the sample tasks and fabricated week of
+        // completions, which are a local-dev convenience, not real data.
+        setTasks([]);
+        setWeekLog([]);
       }
       setLoaded(true);
+    })();
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  // Color tracking and journaling have their own tables, so they load
+  // independently of `states`.
+  useEffect(() => {
+    if (supabaseReady && !userId) return;
+    let cancelled = false;
+    (async () => {
+      const [overrides, rows, entries] = await Promise.all([
+        loadPaletteOverrides(), loadCheckins(), loadEntries(),
+      ]);
+      if (cancelled) return;
+      setPaletteOverrides(overrides);
+      setCheckins(rows);
+      setJournalEntries(entries);
     })();
     return () => { cancelled = true; };
   }, [userId]);
@@ -131,27 +180,37 @@ export default function App() {
     onboarded && view === "today" && checkinSlot &&
     !checkinsDone.includes(checkinSlot) && !checkinDismissed.includes(checkinSlot);
 
+  const palette = useMemo(() => effectivePalette(paletteOverrides), [paletteOverrides]);
+  const todaysColorGroups = useMemo(() => {
+    const todayKey = localDateKey();
+    const rows = checkins.filter((c) => c.local_date === todayKey);
+    return [...groupByCheckinGroup(rows).values()];
+  }, [checkins]);
+
   // ---------- Actions ----------
-  const learn = (evidence, rate, note) => {
+  const learn = (evidence, rate, note, source) => {
     setPrevCurve(curve);
     const { next, touched } = applyEvidence(curve, nowIdx, evidence, rate);
     setCurve(next);
     setRecentHours(touched);
     setLearnNote(note);
+    setLearnSource(source);
   };
 
   const learnFromTask = (effort) => {
     const ev = EFFORT[effort].evidence;
     const dir = ev > curve[nowIdx] ? "raised" : "eased";
     learn(ev, LEARN_RATE,
-      `You finished ${EFFORT[effort].label.toLowerCase()} around ${fmtHour(hourNow)} — ${dir} your curve there a touch.`);
+      `You finished ${EFFORT[effort].label.toLowerCase()} around ${fmtHour(hourNow)} — inferred your energy from that and ${dir} your curve there a touch.`,
+      "task");
     setWeekLog((l) => [...l, [dayIdx, nowIdx, effort]]);
   };
 
   const learnFromCheckin = (level) => {
     const dir = level.value > curve[nowIdx] ? "raised" : "eased";
     learn(level.value, CHECKIN_RATE,
-      `You said your energy felt ${level.label.toLowerCase()} around ${fmtHour(hourNow)} — ${dir} your curve there.`);
+      `You said your energy felt ${level.label.toLowerCase()} around ${fmtHour(hourNow)} — ${dir} your curve there.`,
+      "checkin");
     setCheckinsDone((c) => [...c, checkinSlot]);
   };
 
@@ -159,6 +218,7 @@ export default function App() {
     if (prevCurve) setCurve(prevCurve);
     setPrevCurve(null);
     setLearnNote(null);
+    setLearnSource(null);
     setRecentHours([]);
   };
 
@@ -198,9 +258,67 @@ export default function App() {
   const bumpCurve = (i, delta) =>
     setCurve((c) => c.map((v, j) => (j === i ? Math.min(1, Math.max(0.05, v + delta)) : v)));
 
+  const handleAddCheckin = async (colors) => {
+    const rows = await addCheckin({ localDate: localDateKey(), colors });
+    setCheckins((cs) => [...cs, ...rows]);
+  };
+
+  const handleDeleteCheckin = async (groupId) => {
+    setCheckins((cs) => cs.filter((c) => c.checkin_group_id !== groupId));
+    await deleteCheckinGroup(groupId);
+  };
+
+  const handleSavePaletteEntry = async (entry) => {
+    setPaletteOverrides((ov) => [...ov.filter((o) => o.color_key !== entry.color_key), entry]);
+    await savePaletteEntry(entry);
+  };
+
+  const handleCreateJournalEntry = async (localDate, body, colorCheckinGroupId) => {
+    const row = await createEntry({ localDate, body, colorCheckinGroupId });
+    setJournalEntries((es) => [...es, row]);
+    return row;
+  };
+
+  const handleUpdateJournalEntry = async (id, patch) => {
+    setJournalEntries((es) => es.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+    await updateEntry(id, patch);
+  };
+
+  const handleDeleteJournalEntry = async (id) => {
+    setJournalEntries((es) => es.filter((e) => e.id !== id));
+    await deleteEntry(id);
+  };
+
+  const handleExportAllData = () => {
+    const text = exportAllDataText({ curve, chronotype, tasks, weekLog, checkins, journalEntries });
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "tideline-data-export.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDeleteAllData = async () => {
+    await Promise.all([clearState(), clearAllColorData(), clearAllEntries()]);
+    setCurve(CURVES.between);
+    setTasks([]);
+    setWeekLog([]);
+    setChronotype(null);
+    setPaletteOverrides([]);
+    setCheckins([]);
+    setJournalEntries([]);
+    setSelected(null);
+    setLearnNote(null);
+    setLearnSource(null);
+    setPrevCurve(null);
+    setView("today");
+  };
+
   const finishOnboarding = (ct) => {
     setChronotype(ct);
-    setCurve(CURVES[ct]);
+    setCurve(ct ? CURVES[ct] : CURVES.between);
     setOnboarded(true);
   };
 
@@ -208,7 +326,7 @@ export default function App() {
     await clearState();
     setCurve(CURVES.between); setTasks(SEED_TASKS); setWeekLog(SEED_WEEK_LOG);
     setChronotype(null); setOnboarded(false); setMode("light");
-    setSelected(null); setLearnNote(null); setPrevCurve(null);
+    setSelected(null); setLearnNote(null); setLearnSource(null); setPrevCurve(null);
     setCheckinsDone([]); setCheckinDismissed([]); setView("today");
   };
 
@@ -239,19 +357,25 @@ export default function App() {
     <div style={{ minHeight: "100vh", background: t.bg, color: t.ink, transition: "background 240ms ease, color 240ms ease" }}>
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "56px 24px 48px" }}>
 
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 36 }}>
+        <header style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 36 }}>
           <div>
-            <div className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accent, marginBottom: 12 }}>
+            <div className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accentText, marginBottom: 12 }}>
               TIDELINE
             </div>
-            <h1 style={{ fontSize: 28, fontWeight: 500, letterSpacing: "-0.01em", margin: 0, lineHeight: 1.3 }}>
+            <h1 style={{ fontSize: "clamp(22px, 5.5vw, 28px)", fontWeight: 500, letterSpacing: "-0.01em", margin: 0, lineHeight: 1.3 }}>
               Schedule with your energy,<br />not the clock.
             </h1>
           </div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <span className="mono" style={{ fontSize: 10, color: saveStatus === "error" ? "#C0716B" : t.inkFaint, letterSpacing: "0.08em" }}>
+            <span className="mono" style={{ fontSize: 10, color: saveStatus === "error" ? t.danger : t.inkFaint, letterSpacing: "0.08em" }}>
               {saveStatus === "saving" ? "SAVING…" : saveStatus === "saved" ? (supabaseReady ? "SYNCED" : "SAVED") : saveStatus === "error" ? "SAVE FAILED" : ""}
             </span>
+            <button
+              onClick={() => setShowPrivacy(true)}
+              style={{ border: "none", background: "transparent", color: t.inkFaint, fontSize: 12, padding: "0 6px" }}
+            >
+              Privacy & data
+            </button>
             {supabaseReady && (
               <button
                 onClick={signOut}
@@ -275,7 +399,7 @@ export default function App() {
         </header>
 
         <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: `1px solid ${t.line}` }}>
-          {[["today", "Today"], ["week", "Your week"]].map(([k, label]) => (
+          {[["today", "Today"], ["journal", "Journal"], ["rhythm", "Your rhythm"]].map(([k, label]) => (
             <button
               key={k}
               onClick={() => setView(k)}
@@ -294,6 +418,26 @@ export default function App() {
 
         {view === "today" ? (
           <>
+            <ColorCheckIn
+              theme={t}
+              mode={mode}
+              palette={palette}
+              todaysGroups={todaysColorGroups}
+              onAdd={handleAddCheckin}
+              onDelete={handleDeleteCheckin}
+              onSavePaletteEntry={handleSavePaletteEntry}
+            />
+
+            <button
+              onClick={() => { setJournalDate(localDateKey()); setView("journal"); }}
+              style={{
+                display: "block", margin: "-8px 0 16px", border: "none", background: "transparent",
+                color: t.accentText, fontSize: 13, fontWeight: 500, padding: 0,
+              }}
+            >
+              Write in your journal →
+            </button>
+
             {showCheckin && (
               <CheckIn
                 theme={t}
@@ -311,6 +455,7 @@ export default function App() {
               minEnergy={minEnergy}
               selColor={selColor}
               recentHours={recentHours}
+              lastSource={learnSource}
               editMode={editMode}
               onToggleEdit={() => setEditMode((e) => !e)}
               onBump={bumpCurve}
@@ -322,11 +467,11 @@ export default function App() {
                 background: t.accentSoft, display: "flex", alignItems: "center", gap: 12,
               }}>
                 <span style={{ fontSize: 13, color: t.ink, fontWeight: 300, flex: 1 }}>
-                  <span style={{ fontWeight: 500, color: t.accent }}>Learned · </span>{learnNote}
+                  <span style={{ fontWeight: 500, color: t.accentText }}>Learned · </span>{learnNote}
                 </span>
                 <button
                   onClick={undoLearn}
-                  style={{ border: "none", background: "transparent", color: t.accent, fontSize: 13, fontWeight: 500, whiteSpace: "nowrap" }}
+                  style={{ border: "none", background: "transparent", color: t.accentText, fontSize: 13, fontWeight: 500, whiteSpace: "nowrap" }}
                 >
                   Undo
                 </button>
@@ -364,8 +509,28 @@ export default function App() {
               leavingIds={leavingIds}
             />
           </>
+        ) : view === "journal" ? (
+          <JournalView
+            theme={t}
+            entries={journalEntries}
+            checkins={checkins}
+            selectedDate={journalDate}
+            onChangeDate={setJournalDate}
+            onCreateEntry={handleCreateJournalEntry}
+            onUpdateEntry={handleUpdateJournalEntry}
+            onDeleteEntry={handleDeleteJournalEntry}
+          />
         ) : (
-          <WeekView theme={t} weekLog={weekLog} onReset={resetAll} />
+          <YourRhythm
+            theme={t}
+            weekLog={weekLog}
+            checkins={checkins}
+            calendarMonth={calendarMonth}
+            onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
+            onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
+            onDeleteCheckinGroup={handleDeleteCheckin}
+            onReset={resetAll}
+          />
         )}
 
         <footer className="mono" style={{ marginTop: 56, fontSize: 10.5, color: t.inkFaint, textAlign: "center", letterSpacing: "0.1em" }}>
@@ -373,6 +538,15 @@ export default function App() {
         </footer>
       </div>
     </div>
+    {showPrivacy && (
+      <PrivacyPanel
+        theme={t}
+        mode={mode}
+        onClose={() => setShowPrivacy(false)}
+        onExport={handleExportAllData}
+        onDeleteAll={handleDeleteAllData}
+      />
+    )}
     </>
   );
 }

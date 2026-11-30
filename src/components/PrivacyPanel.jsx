@@ -1,0 +1,141 @@
+import { useEffect, useRef, useState } from "react";
+
+export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDeleteAll }) {
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const dialogRef = useRef(null);
+  const previouslyFocused = useRef(null);
+
+  // Move focus into the dialog on open, trap Tab within it while open, and
+  // restore focus to whatever triggered it on close — a modal dialog should
+  // do all three, not just intercept Escape.
+  useEffect(() => {
+    previouslyFocused.current = document.activeElement;
+    const focusables = () =>
+      [...dialogRef.current.querySelectorAll("button, [href], input, select, textarea")]
+        .filter((el) => !el.disabled && el.offsetParent !== null);
+
+    focusables()[0]?.focus();
+
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previouslyFocused.current?.focus?.();
+    };
+  }, [onClose]);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    await onDeleteAll();
+    setDeleting(false);
+    onClose();
+  };
+
+  return (
+    <div
+      role="presentation"
+      onClick={onClose}
+      style={{
+        position: "fixed", inset: 0, zIndex: 200, background: "rgba(20,19,24,0.4)",
+        display: "flex", alignItems: "center", justifyContent: "center", padding: 24,
+      }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Privacy and your data"
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: t.surface, borderRadius: 16, padding: "28px 24px", maxWidth: 420,
+          width: "100%", boxShadow: t.shadow, border: `1px solid ${t.line}`,
+        }}
+      >
+        <h2 style={{ fontSize: 18, fontWeight: 500, margin: "0 0 12px", color: t.ink }}>
+          Privacy & your data
+        </h2>
+        <p style={{ fontSize: 13.5, fontWeight: 300, color: t.inkSoft, lineHeight: 1.6, margin: "0 0 24px" }}>
+          Your energy curve, tasks, color check-ins, and journal entries are private to your
+          account. Nothing here is analyzed, processed by AI, or shared — and your journal is
+          never written to logs.
+        </p>
+
+        <button
+          onClick={onExport}
+          style={{
+            display: "block", width: "100%", marginBottom: 12, padding: "11px 0", borderRadius: 10,
+            border: `1px solid ${t.line}`, background: "transparent", color: t.ink, fontSize: 14, fontWeight: 500,
+          }}
+        >
+          Export everything
+        </button>
+
+        {!confirming ? (
+          <button
+            onClick={() => setConfirming(true)}
+            style={{
+              display: "block", width: "100%", padding: "11px 0", borderRadius: 10,
+              border: "none", background: "transparent", color: t.danger, fontSize: 13.5,
+            }}
+          >
+            Delete all my data
+          </button>
+        ) : (
+          <div style={{ padding: "14px 16px", borderRadius: 10, background: t.accentSoft }}>
+            <p style={{ margin: "0 0 12px", fontSize: 13, color: t.ink, lineHeight: 1.5 }}>
+              This permanently deletes your energy curve, tasks, color check-ins, and journal
+              entries. This can't be undone.
+            </p>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                style={{
+                  flex: 1, padding: "9px 0", borderRadius: 8, border: "none",
+                  background: t.danger, color: mode === "light" ? "#FFFFFF" : "#16151C",
+                  fontSize: 13, fontWeight: 500, opacity: deleting ? 0.7 : 1,
+                }}
+              >
+                {deleting ? "Deleting…" : "Yes, delete everything"}
+              </button>
+              <button
+                onClick={() => setConfirming(false)}
+                style={{
+                  flex: 1, padding: "9px 0", borderRadius: 8, border: `1px solid ${t.line}`,
+                  background: "transparent", color: t.inkSoft, fontSize: 13,
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        <button
+          onClick={onClose}
+          style={{ marginTop: 20, border: "none", background: "transparent", color: t.inkFaint, fontSize: 12.5 }}
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -100,8 +100,23 @@ export function summarizeWeek(weekLog) {
     ? HOURS[Math.round(deepHours.reduce((a, b) => a + b, 0) / deepHours.length)]
     : null;
   const counts = DAYS.map((_, i) => perDay[i].deep + perDay[i].steady + perDay[i].light);
-  const bestDay = DAYS[counts.indexOf(Math.max(...counts))];
-  const quietDay = DAYS[counts.indexOf(Math.min(...counts))];
+  const totalCount = counts.reduce((a, b) => a + b, 0);
+  const hasData = totalCount > 0;
+  const bestDay = hasData ? DAYS[counts.indexOf(Math.max(...counts))] : null;
+  const quietDay = hasData ? DAYS[counts.indexOf(Math.min(...counts))] : null;
   const totalDeep = perDay.reduce((a, d) => a + d.deep, 0);
-  return { perDay, counts, avgDeepHour, bestDay, quietDay, totalDeep };
+  return { perDay, counts, avgDeepHour, bestDay, quietDay, totalDeep, hasData };
+}
+
+/**
+ * One-sentence, plain-language description of the curve's shape (peak and
+ * dip), for use as a visible caption and as the chart's accessible text
+ * alternative. Pure and derived only — ties resolve to the first matching
+ * hour, same as the rest of this module's summary helpers.
+ */
+export function describeCurve(curve, hours = HOURS) {
+  const peakIdx = curve.indexOf(Math.max(...curve));
+  const dipIdx = curve.indexOf(Math.min(...curve));
+  if (peakIdx === dipIdx) return "Fairly even through the day so far.";
+  return `Highest near ${fmtHour(hours[peakIdx])}, lowest near ${fmtHour(hours[dipIdx])}.`;
 }

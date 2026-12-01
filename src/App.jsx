@@ -560,7 +560,7 @@ export default function App() {
             onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
             onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
             onDeleteCheckinGroup={handleDeleteCheckin}
-            onReset={resetAll}
+            onReset={supabaseReady ? null : resetAll}
           />
         )}
 

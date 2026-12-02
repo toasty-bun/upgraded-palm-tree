@@ -18,6 +18,7 @@ import {
 import { exportAllDataText } from "./lib/exportAll.js";
 import { deleteAccount } from "./lib/accountDeletion.js";
 import { supabase, supabaseReady } from "./lib/supabase.js";
+import { isNative } from "./lib/platform.js";
 import Onboarding from "./components/Onboarding.jsx";
 import EnergyWave from "./components/EnergyWave.jsx";
 import TaskList from "./components/TaskList.jsx";
@@ -45,6 +46,12 @@ const FADE_AFTER_MS = 2500; // completed task starts fading
 const REMOVE_AFTER_MS = 3200; // ...and is removed
 
 export default function App() {
+  // Android gets every Today section as its own tab (less scrolling, more
+  // like a native app); the web app keeps the single scrolling Today page
+  // unchanged. Same data and handlers either way, just different grouping.
+  const native = isNative();
+  const HOME_VIEW = native ? "energy" : "today";
+
   const [mode, setMode] = useState("light");
   const t = THEMES[mode];
 
@@ -62,7 +69,7 @@ export default function App() {
   const [leavingIds, setLeavingIds] = useState([]);
   const removeTimers = useRef({});
 
-  const [view, setView] = useState("today");
+  const [view, setView] = useState(HOME_VIEW);
   const [prevCurve, setPrevCurve] = useState(null);
   const [learnNote, setLearnNote] = useState(null);
   const [learnSource, setLearnSource] = useState(null);
@@ -181,7 +188,7 @@ export default function App() {
   const checkinSlot =
     hourNow >= 10 && hourNow < 12 ? "am" : hourNow >= 15 && hourNow < 17 ? "pm" : null;
   const showCheckin =
-    onboarded && view === "today" && checkinSlot &&
+    onboarded && view === (native ? "checkin" : "today") && checkinSlot &&
     !checkinsDone.includes(checkinSlot) && !checkinDismissed.includes(checkinSlot);
 
   const palette = useMemo(() => effectivePalette(paletteOverrides), [paletteOverrides]);
@@ -317,7 +324,7 @@ export default function App() {
     setLearnNote(null);
     setLearnSource(null);
     setPrevCurve(null);
-    setView("today");
+    setView(HOME_VIEW);
   };
 
   const handleDeleteAccount = async () => {
@@ -336,7 +343,7 @@ export default function App() {
     setCurve(CURVES.between); setTasks(SEED_TASKS); setWeekLog(SEED_WEEK_LOG);
     setChronotype(null); setOnboarded(false); setMode("light");
     setSelected(null); setLearnNote(null); setLearnSource(null); setPrevCurve(null);
-    setCheckinsDone([]); setCheckinDismissed([]); setView("today");
+    setCheckinsDone([]); setCheckinDismissed([]); setView(HOME_VIEW);
   };
 
   // ---------- Render ----------
@@ -372,23 +379,21 @@ export default function App() {
         paddingLeft: "max(24px, env(safe-area-inset-left))", paddingRight: "max(24px, env(safe-area-inset-right))",
       }}>
 
-        <header style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginBottom: 36 }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-              <svg width="26" height="10" viewBox="0 0 26 10" fill="none" aria-hidden="true">
-                <path d="M1 6 C 4 2, 7 2, 10 5 S 15 8, 17 5 S 22 3, 25 4" stroke="#9EB398" strokeWidth="1.3" strokeLinecap="round" fill="none" />
-                <path d="M1 5 C 4 8, 7 8, 10 4 S 15 1, 17 4 S 22 6, 25 5" stroke="#9B97B8" strokeWidth="1.3" strokeLinecap="round" fill="none" />
-                <path d="M1 7 C 4 4, 7 4, 10 6 S 15 9, 17 6 S 22 4.5, 25 6" stroke="#C5A578" strokeWidth="1.3" strokeLinecap="round" fill="none" />
-              </svg>
-              <span className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accentText }}>
-                TIDELINE
-              </span>
-            </div>
-            <h1 style={{ fontSize: "clamp(22px, 5.5vw, 28px)", fontWeight: 500, letterSpacing: "-0.01em", margin: 0, lineHeight: 1.3 }}>
-              Life has a rhythm.<br /><span style={{ color: t.accentText }}>Find yours.</span>
-            </h1>
+        <header style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", marginBottom: 36 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+            <svg width="26" height="10" viewBox="0 0 26 10" fill="none" aria-hidden="true">
+              <path d="M1 6 C 4 2, 7 2, 10 5 S 15 8, 17 5 S 22 3, 25 4" stroke="#9EB398" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M1 5 C 4 8, 7 8, 10 4 S 15 1, 17 4 S 22 6, 25 5" stroke="#9B97B8" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+              <path d="M1 7 C 4 4, 7 4, 10 6 S 15 9, 17 6 S 22 4.5, 25 6" stroke="#C5A578" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+            </svg>
+            <span className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accentText }}>
+              TIDELINE
+            </span>
           </div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <h1 style={{ fontSize: "clamp(22px, 5.5vw, 28px)", fontWeight: 500, letterSpacing: "-0.01em", margin: 0, lineHeight: 1.3 }}>
+            Life has a rhythm.<br /><span style={{ color: t.accentText }}>Find yours.</span>
+          </h1>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, alignItems: "center", marginTop: 18 }}>
             <span className="mono" style={{ fontSize: 10, color: saveStatus === "error" ? t.danger : t.inkFaint, letterSpacing: "0.08em" }}>
               {saveStatus === "saving" ? "SAVING…" : saveStatus === "saved" ? (supabaseReady ? "SYNCED" : "SAVED") : saveStatus === "error" ? "SAVE FAILED" : ""}
             </span>
@@ -423,13 +428,20 @@ export default function App() {
         <UpdateBanner theme={t} />
         <OfflineBanner theme={t} />
 
-        <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: `1px solid ${t.line}` }}>
-          {[["today", "Today"], ["journal", "Journal"], ["rhythm", "Your rhythm"]].map(([k, label]) => (
+        <div style={{
+          display: "flex", gap: 4, marginBottom: 20, borderBottom: `1px solid ${t.line}`,
+          overflowX: native ? "auto" : "visible", WebkitOverflowScrolling: "touch",
+        }}>
+          {(native
+            ? [["energy", "Energy"], ["checkin", "Check-in"], ["tasks", "Tasks"], ["journal", "Journal"], ["rhythm", "Your rhythm"]]
+            : [["today", "Today"], ["journal", "Journal"], ["rhythm", "Your rhythm"]]
+          ).map(([k, label]) => (
             <button
               key={k}
               onClick={() => setView(k)}
               style={{
-                border: "none", background: "transparent", padding: "10px 16px",
+                border: "none", background: "transparent", whiteSpace: "nowrap",
+                padding: native ? "10px 12px" : "10px 16px",
                 fontSize: 14, fontWeight: 500,
                 color: view === k ? t.ink : t.inkFaint,
                 borderBottom: `2px solid ${view === k ? t.accent : "transparent"}`,
@@ -441,128 +453,156 @@ export default function App() {
           ))}
         </div>
 
-        {view === "today" ? (
-          <>
-            <InstallPrompt theme={t} mode={mode} />
+        {(() => {
+          const checkinBlock = (
+            <>
+              <InstallPrompt theme={t} mode={mode} />
 
-            <ColorCheckIn
-              theme={t}
-              mode={mode}
-              palette={palette}
-              todaysGroups={todaysColorGroups}
-              onAdd={handleAddCheckin}
-              onDelete={handleDeleteCheckin}
-              onSavePaletteEntry={handleSavePaletteEntry}
-            />
-
-            <button
-              onClick={() => { setJournalDate(localDateKey()); setView("journal"); }}
-              style={{
-                display: "block", margin: "-8px 0 16px", border: "none", background: "transparent",
-                color: t.accentText, fontSize: 13, fontWeight: 500, padding: 0,
-              }}
-            >
-              Write in your journal →
-            </button>
-
-            {showCheckin && (
-              <CheckIn
+              <ColorCheckIn
                 theme={t}
-                onAnswer={learnFromCheckin}
-                onDismiss={() => setCheckinDismissed((d) => [...d, checkinSlot])}
+                mode={mode}
+                palette={palette}
+                todaysGroups={todaysColorGroups}
+                onAdd={handleAddCheckin}
+                onDelete={handleDeleteCheckin}
+                onSavePaletteEntry={handleSavePaletteEntry}
               />
-            )}
 
-            <p className="mono" style={{ fontSize: 10.5, letterSpacing: "0.1em", color: t.inkFaint, margin: "0 0 10px" }}>
-              SCHEDULE WITH YOUR ENERGY, NOT THE CLOCK
-            </p>
+              <button
+                onClick={() => { setJournalDate(localDateKey()); setView("journal"); }}
+                style={{
+                  display: "block", margin: "-8px 0 16px", border: "none", background: "transparent",
+                  color: t.accentText, fontSize: 13, fontWeight: 500, padding: 0,
+                }}
+              >
+                Write in your journal →
+              </button>
 
-            <EnergyWave
-              theme={t}
-              curve={curve}
-              nowIdx={nowIdx}
-              dayLabel={DAYS[dayIdx]}
-              windows={windows}
-              minEnergy={minEnergy}
-              selColor={selColor}
-              recentHours={recentHours}
-              lastSource={learnSource}
-              editMode={editMode}
-              onToggleEdit={() => setEditMode((e) => !e)}
-              onBump={bumpCurve}
-            />
-
-            {learnNote && (
-              <div className="soft-in" style={{
-                marginTop: 12, padding: "12px 16px", borderRadius: 12,
-                background: t.accentSoft, display: "flex", alignItems: "center", gap: 12,
-              }}>
-                <span style={{ fontSize: 13, color: t.ink, fontWeight: 300, flex: 1 }}>
-                  <span style={{ fontWeight: 500, color: t.accentText }}>Learned · </span>{learnNote}
-                </span>
-                <button
-                  onClick={undoLearn}
-                  style={{ border: "none", background: "transparent", color: t.accentText, fontSize: 13, fontWeight: 500, whiteSpace: "nowrap" }}
-                >
-                  Undo
-                </button>
-              </div>
-            )}
-
-            <div style={{ height: 56, display: "flex", alignItems: "center", margin: "4px 0 20px" }}>
-              {selTask ? (
-                <p style={{ margin: 0, fontSize: 14, color: t.inkSoft, fontWeight: 300 }}>
-                  <span style={{ color: selColor, fontWeight: 500 }}>{EFFORT[selTask.effort].label}</span>
-                  {" — "}
-                  {windows.length ? (
-                    <>best at <span className="mono" style={{ color: t.ink }}>
-                      {windows.map(([a, b]) => `${fmtHour(HOURS[a])}–${fmtHour(HOURS[b])}`).join(", ")}
-                    </span></>
-                  ) : (
-                    "no window today. Consider tomorrow morning, or lower the effort level."
-                  )}
-                </p>
-              ) : (
-                <p style={{ margin: 0, fontSize: 14, color: t.inkFaint, fontWeight: 300 }}>
-                  Select a task to see when it fits your energy. Check one off to teach your curve.
-                </p>
+              {showCheckin && (
+                <CheckIn
+                  theme={t}
+                  onAnswer={learnFromCheckin}
+                  onDismiss={() => setCheckinDismissed((d) => [...d, checkinSlot])}
+                />
               )}
-            </div>
+            </>
+          );
 
-            <TaskList
+          const energyBlock = (
+            <>
+              <p className="mono" style={{ fontSize: 10.5, letterSpacing: "0.1em", color: t.inkFaint, margin: "0 0 10px" }}>
+                SCHEDULE WITH YOUR ENERGY, NOT THE CLOCK
+              </p>
+
+              <EnergyWave
+                theme={t}
+                curve={curve}
+                nowIdx={nowIdx}
+                dayLabel={DAYS[dayIdx]}
+                windows={windows}
+                minEnergy={minEnergy}
+                selColor={selColor}
+                recentHours={recentHours}
+                lastSource={learnSource}
+                editMode={editMode}
+                onToggleEdit={() => setEditMode((e) => !e)}
+                onBump={bumpCurve}
+              />
+
+              {learnNote && (
+                <div className="soft-in" style={{
+                  marginTop: 12, padding: "12px 16px", borderRadius: 12,
+                  background: t.accentSoft, display: "flex", alignItems: "center", gap: 12,
+                }}>
+                  <span style={{ fontSize: 13, color: t.ink, fontWeight: 300, flex: 1 }}>
+                    <span style={{ fontWeight: 500, color: t.accentText }}>Learned · </span>{learnNote}
+                  </span>
+                  <button
+                    onClick={undoLearn}
+                    style={{ border: "none", background: "transparent", color: t.accentText, fontSize: 13, fontWeight: 500, whiteSpace: "nowrap" }}
+                  >
+                    Undo
+                  </button>
+                </div>
+              )}
+            </>
+          );
+
+          const tasksBlock = (
+            <>
+              <div style={{ height: 56, display: "flex", alignItems: "center", margin: "4px 0 20px" }}>
+                {selTask ? (
+                  <p style={{ margin: 0, fontSize: 14, color: t.inkSoft, fontWeight: 300 }}>
+                    <span style={{ color: selColor, fontWeight: 500 }}>{EFFORT[selTask.effort].label}</span>
+                    {" — "}
+                    {windows.length ? (
+                      <>best at <span className="mono" style={{ color: t.ink }}>
+                        {windows.map(([a, b]) => `${fmtHour(HOURS[a])}–${fmtHour(HOURS[b])}`).join(", ")}
+                      </span></>
+                    ) : (
+                      "no window today. Consider tomorrow morning, or lower the effort level."
+                    )}
+                  </p>
+                ) : (
+                  <p style={{ margin: 0, fontSize: 14, color: t.inkFaint, fontWeight: 300 }}>
+                    Select a task to see when it fits your energy. Check one off to teach your curve.
+                  </p>
+                )}
+              </div>
+
+              <TaskList
+                theme={t}
+                mode={mode}
+                tasks={tasks}
+                selected={selected}
+                onSelect={setSelected}
+                onToggleDone={toggleDone}
+                onAdd={addTask}
+                leavingIds={leavingIds}
+              />
+            </>
+          );
+
+          const journalBlock = (
+            <JournalView
               theme={t}
-              mode={mode}
-              tasks={tasks}
-              selected={selected}
-              onSelect={setSelected}
-              onToggleDone={toggleDone}
-              onAdd={addTask}
-              leavingIds={leavingIds}
+              entries={journalEntries}
+              checkins={checkins}
+              selectedDate={journalDate}
+              onChangeDate={setJournalDate}
+              onCreateEntry={handleCreateJournalEntry}
+              onUpdateEntry={handleUpdateJournalEntry}
+              onDeleteEntry={handleDeleteJournalEntry}
             />
-          </>
-        ) : view === "journal" ? (
-          <JournalView
-            theme={t}
-            entries={journalEntries}
-            checkins={checkins}
-            selectedDate={journalDate}
-            onChangeDate={setJournalDate}
-            onCreateEntry={handleCreateJournalEntry}
-            onUpdateEntry={handleUpdateJournalEntry}
-            onDeleteEntry={handleDeleteJournalEntry}
-          />
-        ) : (
-          <YourRhythm
-            theme={t}
-            weekLog={weekLog}
-            checkins={checkins}
-            calendarMonth={calendarMonth}
-            onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
-            onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
-            onDeleteCheckinGroup={handleDeleteCheckin}
-            onReset={supabaseReady ? null : resetAll}
-          />
-        )}
+          );
+
+          const rhythmBlock = (
+            <YourRhythm
+              theme={t}
+              weekLog={weekLog}
+              checkins={checkins}
+              calendarMonth={calendarMonth}
+              onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
+              onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
+              onDeleteCheckinGroup={handleDeleteCheckin}
+              onReset={supabaseReady ? null : resetAll}
+            />
+          );
+
+          if (native) {
+            if (view === "energy") return energyBlock;
+            if (view === "checkin") return checkinBlock;
+            if (view === "tasks") return tasksBlock;
+            if (view === "journal") return journalBlock;
+            return rhythmBlock;
+          }
+
+          if (view === "today") {
+            return <>{checkinBlock}{energyBlock}{tasksBlock}</>;
+          }
+          if (view === "journal") return journalBlock;
+          return rhythmBlock;
+        })()}
 
         <footer className="mono" style={{ marginTop: 56, fontSize: 10.5, color: t.inkFaint, textAlign: "center", letterSpacing: "0.1em" }}>
           TIDELINE

@@ -428,9 +428,9 @@ export default function App() {
         <UpdateBanner theme={t} />
         <OfflineBanner theme={t} />
 
-        <div style={{
+        <div className="primary-nav" style={{
           display: "flex", gap: 4, marginBottom: 20, borderBottom: `1px solid ${t.line}`,
-          overflowX: native ? "auto" : "visible", WebkitOverflowScrolling: "touch",
+          overflowX: "auto", WebkitOverflowScrolling: "touch",
         }}>
           {(native
             ? [["energy", "Energy"], ["checkin", "Check-in"], ["tasks", "Tasks"], ["journal", "Journal"], ["rhythm", "Your rhythm"]]
@@ -439,6 +439,7 @@ export default function App() {
             <button
               key={k}
               onClick={() => setView(k)}
+              aria-current={view === k ? "page" : undefined}
               style={{
                 border: "none", background: "transparent", whiteSpace: "nowrap",
                 padding: native ? "10px 12px" : "10px 16px",

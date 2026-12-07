@@ -1,4 +1,5 @@
 import { useState } from "react";
+import WatercolorDot from "./WatercolorDot.jsx";
 
 function PaletteRow({ color, theme: t, onSave }) {
   const [label, setLabel] = useState(color.label);
@@ -22,6 +23,7 @@ function PaletteRow({ color, theme: t, onSave }) {
         aria-label={`Swatch color for ${color.label}`}
         style={{ width: 32, height: 32, border: "none", borderRadius: 8, padding: 0, background: "none" }}
       />
+      <WatercolorDot color={hex} size={18} />
       <input
         type="text"
         value={label}
@@ -73,6 +75,7 @@ export default function PaletteEditor({ theme: t, mode, palette, onSave }) {
           aria-label="Color for a new swatch"
           style={{ width: 32, height: 32, border: "none", borderRadius: 8, padding: 0, background: "none" }}
         />
+        <WatercolorDot color={newHex} size={18} />
         <input
           type="text"
           value={newLabel}

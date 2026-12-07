@@ -10,10 +10,10 @@ export default function CheckIn({ theme: t, onAnswer, onDismiss }) {
         display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap",
       }}
     >
-      <span style={{ fontSize: 14, fontWeight: 300, color: t.ink, flex: "1 1 180px" }}>
+      <span className="display-heading" style={{ fontSize: 17, fontWeight: 500, color: t.ink, flex: "1 1 180px" }}>
         Quick pulse — how's your energy right now?
       </span>
-      <div style={{ display: "flex", gap: 8 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {CHECKIN_LEVELS.map((lv) => (
           <button
             key={lv.label}

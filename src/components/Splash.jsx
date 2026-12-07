@@ -57,7 +57,7 @@ export default function Splash({ theme: t, ready, minMs = 1400, onDone }) {
       <div className="mono splash-in" style={{ fontSize: 13, letterSpacing: "0.32em", color: t.accentText, marginBottom: 14 }}>
         TIDELINE
       </div>
-      <div className="splash-in" style={{ fontSize: 19, fontWeight: 500, color: t.ink, animationDelay: "150ms", marginBottom: 8, lineHeight: 1.3 }}>
+      <div className="display-heading splash-in" style={{ fontSize: 25, fontWeight: 500, color: t.ink, animationDelay: "150ms", marginBottom: 8, lineHeight: 1.3 }}>
         Life has a rhythm. Find yours.
       </div>
       <div className="splash-in" style={{ fontSize: 14, fontWeight: 300, color: t.inkSoft, animationDelay: "250ms", maxWidth: 320, lineHeight: 1.55, marginBottom: 14 }}>

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { HOURS, fmtHour, describeCurve } from "../lib/model.js";
 
 const W = 720, H = 200, PAD = 34;
@@ -8,6 +8,7 @@ export default function EnergyWave({
   windows, minEnergy, selColor, recentHours, lastSource,
   editMode, onToggleEdit, onBump,
 }) {
+  const gradientId = useId();
   const xFor = (i) => PAD + (i / (HOURS.length - 1)) * (W - PAD * 2);
   const yFor = (v) => H - PAD - v * (H - PAD * 2);
   const xPct = (i) => (xFor(i) / W) * 100;
@@ -34,8 +35,8 @@ export default function EnergyWave({
         padding: "24px 16px 12px", boxShadow: t.shadow,
       }}
     >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "0 16px", marginBottom: 8 }}>
-        <span className="mono" style={{ fontSize: 11, letterSpacing: "0.14em", color: t.inkSoft }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "0 16px", gap: 12, marginBottom: 8 }}>
+        <span className="display-heading" style={{ fontSize: 16, letterSpacing: "0.04em", color: t.ink }}>
           ENERGY · {dayLabel.toUpperCase()}
         </span>
         <button
@@ -62,13 +63,14 @@ export default function EnergyWave({
           aria-label={`Energy curve for ${dayLabel}. ${summary}`}
         >
           <defs>
-            <linearGradient id="wave" x1="0" x2="0" y1="0" y2="1">
+            <linearGradient id={`${gradientId}-stroke`} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0%" stopColor={t.waveTop} />
               <stop offset="100%" stopColor={t.waveBottom} />
             </linearGradient>
-            <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor={t.waveTop} stopOpacity="0.14" />
-              <stop offset="100%" stopColor={t.waveBottom} stopOpacity="0.02" />
+            <linearGradient id={`${gradientId}-wash`} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor={t.waveTop} stopOpacity="0.27" />
+              <stop offset="55%" stopColor={t.waveBottom} stopOpacity="0.1" />
+              <stop offset="100%" stopColor={t.waveBottom} stopOpacity="0" />
             </linearGradient>
           </defs>
 
@@ -91,8 +93,9 @@ export default function EnergyWave({
           <line x1={xFor(nowIdx)} x2={xFor(nowIdx)} y1={PAD - 10} y2={H - PAD}
             stroke={t.inkFaint} strokeWidth="1" strokeDasharray="3 4" />
 
-          <path d={area} fill="url(#fill)" />
-          <path d={path} fill="none" stroke="url(#wave)" strokeWidth="2.5" strokeLinecap="round" />
+          <path d={area} fill={`url(#${gradientId}-wash)`} pointerEvents="none" />
+          <path d={path} fill="none" stroke={`url(#${gradientId}-stroke)`} strokeWidth="8" opacity="0.1" strokeLinecap="round" pointerEvents="none" />
+          <path d={path} fill="none" stroke={`url(#${gradientId}-stroke)`} strokeWidth="2.5" strokeLinecap="round" pointerEvents="none" />
 
           {editMode && curve.map((v, i) => (
             <g key={i}>
@@ -133,7 +136,7 @@ export default function EnergyWave({
           <span
             key={h}
             aria-hidden="true"
-            className="mono"
+            className={`mono${h % 6 === 2 ? "" : " energy-tick-secondary"}`}
             style={{
               position: "absolute", top: "94%", left: `${xPct(i)}%`, transform: "translateX(-50%)",
               fontSize: 10, color: t.inkFaint, whiteSpace: "nowrap",

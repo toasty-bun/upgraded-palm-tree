@@ -192,3 +192,37 @@ input[type="range"] {
     animation: none !important;
   }
 }
+
+.task-panel,
+.journal-card {
+  padding: clamp(12px, 3vw, 20px);
+  border-radius: 16px;
+}
+
+.journal-card {
+  margin-bottom: 16px;
+}
+
+.journal-writing {
+  font: 400 16px / 1.65 "DM Sans", system-ui, sans-serif;
+}
+
+.primary-nav button {
+  flex-shrink: 0;
+}
+
+.primary-nav button:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 420px) {
+  .energy-tick-secondary {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-in {
+    opacity: 1;
+  }
+}

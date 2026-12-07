@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, localDateKey } from "../lib/emotion.js";
 import { exportJournalText } from "../lib/journal.js";
 import JournalEntry from "./JournalEntry.jsx";
+import WatercolorDot from "./WatercolorDot.jsx";
 
 export default function JournalView({
   theme: t, entries, checkins, selectedDate, onChangeDate,
@@ -67,7 +68,7 @@ export default function JournalView({
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
         <button onClick={() => onChangeDate(addDays(selectedDate, -1))} aria-label="Previous day" style={navBtnStyle(t)}>‹</button>
         <div style={{ textAlign: "center" }}>
-          <span className="mono" style={{ fontSize: 12, letterSpacing: "0.1em", color: t.inkSoft }}>
+          <span className="display-heading" style={{ fontSize: 17, color: t.ink }}>
             {dateLabel.toUpperCase()}
           </span>
           <div style={{ height: 18 }}>
@@ -95,10 +96,10 @@ export default function JournalView({
             <div
               key={group[0].checkin_group_id}
               title={group.map((c) => c.label_snapshot).join(" + ")}
-              style={{ display: "flex", borderRadius: 999, overflow: "hidden", border: `1px solid ${t.line}` }}
+              className="watercolor-group"
             >
               {group.map((c) => (
-                <span key={c.id} style={{ width: 14, height: 14, background: c.hex_snapshot }} />
+                <WatercolorDot key={c.id} color={c.hex_snapshot} />
               ))}
             </div>
           ))}

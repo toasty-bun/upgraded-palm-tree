@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CHRONOTYPES, CURVES } from "../lib/model.js";
 import MiniCurve from "./MiniCurve.jsx";
+import WatercolorDot from "./WatercolorDot.jsx";
 
 const PILLARS = [
   {
@@ -21,7 +22,7 @@ const PILLARS = [
   },
 ];
 
-function Intro({ theme: t, onContinue, onSkip }) {
+function Intro({ theme: t, mode, onContinue, onSkip }) {
   return (
     <div style={{ maxWidth: 480, width: "100%" }}>
       <div className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accentText, marginBottom: 16 }}>
@@ -43,9 +44,9 @@ function Intro({ theme: t, onContinue, onSkip }) {
               background: t.surface, border: `1px solid ${t.line}`, boxShadow: t.shadow,
             }}
           >
-            <span style={{ width: 8, height: 8, borderRadius: 99, background: p.color, marginTop: 6, flexShrink: 0 }} />
+            <span style={{ flexShrink: 0 }}><WatercolorDot color={p.color} size={22} /></span>
             <div>
-              <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 2 }}>{p.label}</div>
+              <div className="display-heading" style={{ fontSize: 17, fontWeight: 500, marginBottom: 2 }}>{p.label}</div>
               <div style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft, lineHeight: 1.5 }}>{p.text}</div>
             </div>
           </div>
@@ -56,7 +57,7 @@ function Intro({ theme: t, onContinue, onSkip }) {
         onClick={onContinue}
         style={{
           width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
-          fontSize: 15, fontWeight: 500, background: t.accentText, color: "#FFFFFF",
+          fontSize: 15, fontWeight: 500, background: t.accentText, color: mode === "light" ? "#FFFFFF" : t.bg,
         }}
       >
         Continue
@@ -104,7 +105,7 @@ function ChronotypeStep({ theme: t, mode, onFinish }) {
             <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 2 }}>{c.title}</div>
             <div style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft }}>{c.desc}</div>
           </div>
-          <div style={{ width: 120 }}>
+          <div style={{ flex: "0 1 120px", minWidth: 44 }}>
             <MiniCurve data={CURVES[c.key]} color={chronotype === c.key ? t.accent : t.inkFaint} />
           </div>
         </button>
@@ -152,6 +153,7 @@ export default function Onboarding({ theme: t, mode, onFinish }) {
       {step === "intro" ? (
         <Intro
           theme={t}
+          mode={mode}
           onContinue={() => setStep("chronotype")}
           onSkip={() => onFinish(null)}
         />

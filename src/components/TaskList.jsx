@@ -12,8 +12,8 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
   };
 
   return (
-    <section>
-      <h2 style={{ fontSize: 13, fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", color: t.inkSoft, margin: "0 0 16px" }}>
+    <section className="task-panel" style={{ background: t.surface, border: `1px solid ${t.line}`, boxShadow: t.shadow }}>
+      <h2 style={{ fontSize: 21, fontWeight: 500, color: t.ink, margin: "0 0 16px" }}>
         Today
       </h2>
 
@@ -24,8 +24,8 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
           onKeyDown={(e) => e.key === "Enter" && add()}
           placeholder="Add a task…"
           style={{
-            flex: "1 1 220px", padding: "10px 14px", borderRadius: 10,
-            border: `1px solid ${t.line}`, background: t.surface, color: t.ink, fontSize: 14,
+            flex: "1 1 180px", minWidth: 0, padding: "10px 14px", borderRadius: 10,
+            border: `1px solid ${t.line}`, background: t.bg, color: t.ink, fontSize: 14,
           }}
         />
         <select
@@ -69,7 +69,7 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
               }}
               style={{
                 display: "flex", alignItems: "center", gap: 14,
-                padding: "14px 16px", cursor: "pointer",
+                padding: "14px 8px", cursor: "pointer",
                 borderBottom: `1px solid ${t.line}`,
                 borderLeft: `2px solid ${isSel ? c : "transparent"}`,
                 background: isSel ? t.accentSoft : "transparent",
@@ -84,7 +84,7 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
                 onChange={() => onToggleDone(task)}
                 style={{ accentColor: t.accent }}
               />
-              <span style={{ flex: 1, fontSize: 15, fontWeight: 400, textDecoration: task.done ? "line-through" : "none" }}>
+              <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", fontSize: 15, fontWeight: 400, textDecoration: task.done ? "line-through" : "none" }}>
                 {task.name}
               </span>
               <span className="mono" style={{ fontSize: 10, letterSpacing: "0.08em", color: c }}>

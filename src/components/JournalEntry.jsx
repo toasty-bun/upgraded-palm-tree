@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { formatEntryTime } from "../lib/journal.js";
+import WatercolorDot from "./WatercolorDot.jsx";
 
 const SAVE_DELAY_MS = 700;
 
@@ -84,7 +85,7 @@ export default function JournalEntry({
     : "";
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div className="journal-card" style={{ background: t.surface, border: `1px solid ${t.line}`, boxShadow: t.shadow }}>
       {dayGroups.length > 0 && (
         <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
           {dayGroups.map((group) => {
@@ -99,13 +100,13 @@ export default function JournalEntry({
                 aria-label={`${active ? "Linked to" : "Link entry to"} ${label}`}
                 title={label}
                 style={{
-                  display: "flex", borderRadius: 999, overflow: "hidden", padding: 0,
+                  display: "flex", flexWrap: "wrap", gap: 2, maxWidth: "100%", borderRadius: 12, padding: 3, background: "transparent",
                   border: `2px solid ${active ? t.ink : "transparent"}`,
                   boxShadow: active ? `0 0 0 1px ${t.line}` : "none",
                 }}
               >
                 {group.map((c) => (
-                  <span key={c.id} style={{ width: 13, height: 13, background: c.hex_snapshot }} />
+                  <WatercolorDot key={c.id} color={c.hex_snapshot} size={14} />
                 ))}
               </button>
             );
@@ -114,6 +115,7 @@ export default function JournalEntry({
       )}
 
       <textarea
+        className="journal-writing"
         value={body}
         onChange={handleChange}
         autoFocus={autoFocus}
@@ -122,8 +124,7 @@ export default function JournalEntry({
         rows={4}
         style={{
           width: "100%", resize: "vertical", padding: "12px 14px", borderRadius: 12,
-          border: `1px solid ${t.line}`, background: t.surface, color: t.ink,
-          fontSize: 15, fontFamily: "inherit", lineHeight: 1.6,
+          border: `1px solid ${t.line}`, background: t.bg, color: t.ink,
         }}
       />
 

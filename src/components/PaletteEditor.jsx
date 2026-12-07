@@ -29,7 +29,7 @@ function PaletteRow({ color, theme: t, onSave }) {
         onBlur={commit}
         aria-label={`Name for this color (currently ${color.label})`}
         style={{
-          flex: 1, padding: "8px 10px", borderRadius: 8, fontSize: 14,
+          flex: 1, minWidth: 0, padding: "8px 10px", borderRadius: 8, fontSize: 14,
           border: `1px solid ${t.line}`, background: t.surface, color: t.ink,
         }}
       />
@@ -81,7 +81,7 @@ export default function PaletteEditor({ theme: t, mode, palette, onSave }) {
           placeholder="Name a new color…"
           aria-label="Name for a new swatch"
           style={{
-            flex: 1, padding: "8px 10px", borderRadius: 8, fontSize: 14,
+            flex: 1, minWidth: 0, padding: "8px 10px", borderRadius: 8, fontSize: 14,
             border: `1px solid ${t.line}`, background: t.surface, color: t.ink,
           }}
         />

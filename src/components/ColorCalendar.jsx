@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import WatercolorDot from "./WatercolorDot.jsx";
 import { MONTH_NAMES, groupByCheckinGroup, groupCheckinsByDate, localDateKey, monthGrid } from "../lib/emotion.js";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -25,7 +26,7 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
         >
           ‹
         </button>
-        <span className="mono" style={{ fontSize: 12, letterSpacing: "0.12em", color: t.inkSoft }}>
+        <span className="display-heading" style={{ fontSize: 17, color: t.ink }}>
           {MONTH_NAMES[monthIdx].toUpperCase()} {year}
         </span>
         <button
@@ -40,13 +41,13 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
       <div style={{
         background: t.surface, border: `1px solid ${t.line}`, borderRadius: 16, padding: 16, boxShadow: t.shadow,
       }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, marginBottom: 6 }}>
+        <div className="calendar-grid" style={{ marginBottom: 6 }}>
           {WEEKDAYS.map((w) => (
             <span key={w} className="mono" style={{ fontSize: 9.5, textAlign: "center", color: t.inkFaint }}>{w}</span>
           ))}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+        <div className="calendar-grid">
           {cells.map((date, i) => {
             if (!date) return <div key={i} />;
             const key = localDateKey(date);
@@ -68,11 +69,13 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
                 }}
               >
                 <span className="mono" style={{ fontSize: 10, color: t.inkFaint }}>{date.getDate()}</span>
-                <div style={{ display: "flex", width: "100%", height: 6, borderRadius: 3, overflow: "hidden", background: groups.length ? "none" : t.line }}>
-                  {groups.flat().map((c) => (
-                    <span key={c.id} style={{ flex: 1, background: c.hex_snapshot }} />
-                  ))}
-                </div>
+                <span className="calendar-pigments" aria-hidden="true">
+                  {groups.length ? groups.flat().map((c) => (
+                    <WatercolorDot key={c.id} color={c.hex_snapshot} size={15} />
+                  )) : (
+                    <span style={{ width: 4, height: 4, borderRadius: "50%", background: t.line }} />
+                  )}
+                </span>
               </button>
             );
           })}
@@ -88,19 +91,19 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
             {new Date(selectedDate + "T00:00:00").toDateString().toUpperCase()}
           </span>
           {selectedGroups.length === 0 ? (
-            <p style={{ margin: "10px 0 0", fontSize: 13, fontWeight: 300, color: t.inkSoft }}>
+            <p style={{ margin: "10px 0 0", fontSize: 13, fontWeight: 400, color: t.inkSoft }}>
               No colors recorded this day.
             </p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
               {selectedGroups.map((group) => (
                 <div key={group[0].checkin_group_id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <div style={{ display: "flex", borderRadius: 999, overflow: "hidden", border: `1px solid ${t.line}` }}>
+                  <div className="watercolor-group">
                     {group.map((c) => (
-                      <span key={c.id} style={{ width: 16, height: 16, background: c.hex_snapshot }} />
+                      <WatercolorDot key={c.id} color={c.hex_snapshot} />
                     ))}
                   </div>
-                  <span style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft, flex: 1 }}>
+                  <span style={{ fontSize: 13, fontWeight: 400, color: t.inkSoft, flex: 1 }}>
                     {group.map((c) => c.label_snapshot).join(" + ")}
                   </span>
                   <button

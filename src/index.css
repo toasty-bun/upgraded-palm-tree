@@ -1,14 +1,78 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("./assets/fonts/files/dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Fraunces;
+  src: url("./assets/fonts/files/fraunces-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font-display: Fraunces, Georgia, serif;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: "Outfit", system-ui, sans-serif;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.display-heading {
+  font-family: var(--font-display);
 }
 
 .mono {
-  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.watercolor-dot {
+  display: inline-block;
+  width: var(--dot-size);
+  max-width: 100%;
+  aspect-ratio: 1;
+  background: var(--pigment);
+  border-radius: 48% 51% 47% 53%;
+  mask: url("./assets/watercolor-mask.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.watercolor-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 45%;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calendar-pigments {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 12px;
+}
+
+.calendar-pigments .watercolor-dot {
+  flex: 0 1 var(--dot-size);
+  min-width: 0;
 }
 
 button,
@@ -103,7 +167,27 @@ input[type="range"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  @font-face {
+  font-family: "DM Sans";
+  src: url("./assets/fonts/files/dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Fraunces;
+  src: url("./assets/fonts/files/fraunces-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --font-display: Fraunces, Georgia, serif;
+}
+
+* {
     transition: none !important;
     animation: none !important;
   }

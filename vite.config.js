@@ -20,8 +20,8 @@ export default defineConfig({
         short_name: "Tideline",
         description:
           "A quiet space to understand your energy, explore your emotions, and move through your days at your own pace.",
-        theme_color: "#17161E",
-        background_color: "#17161E",
+        theme_color: "#211E1C",
+        background_color: "#211E1C",
         display: "standalone",
         start_url: "/",
         scope: "/",
@@ -33,10 +33,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Precache only the built app shell (JS/CSS/HTML/icons) — never API
+        // Precache only the built app shell (JS/CSS/HTML/fonts/icons) — never API
         // responses. navigateFallback keeps client-side routing working
         // offline once the shell itself is cached.
-        globPatterns: ["**/*.{js,css,html,svg,png,ico}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
         navigateFallback: "/index.html",
         runtimeCaching: [
           {
@@ -46,20 +46,6 @@ export default defineConfig({
             // by the same-origin precache above regardless.
             urlPattern: ({ url }) => url.hostname.endsWith(".supabase.co"),
             handler: "NetworkOnly",
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: "StaleWhileRevalidate",
-            options: { cacheName: "google-fonts-stylesheets" },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-webfonts",
-              cacheableResponse: { statuses: [0, 200] },
-              expiration: { maxAgeSeconds: 60 * 60 * 24 * 365 },
-            },
           },
         ],
       },

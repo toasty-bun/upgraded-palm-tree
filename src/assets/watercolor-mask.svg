@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <path id="wash" d="M48 4C60 3 68 9 77 16c8 7 14 17 14 29 1 9-2 22-9 31-7 9-18 14-30 15-10 1-22-2-31-8C11 77 5 67 5 54 3 43 8 31 13 23 21 11 35 6 48 4Z"/>
+    <filter id="pigment" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".048 .067" numOctaves="4" seed="16"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.7 0 0 0 -.52"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
+  </defs>
+  <use href="#wash" fill="#fff" fill-opacity=".42" stroke="#fff" stroke-width="1.6" stroke-opacity=".34"/>
+  <use href="#wash" fill="#fff" filter="url(#pigment)"/>
+  <path d="M12 54c2 16 13 30 32 32 16 3 32-5 40-19-5 17-22 24-39 23-17-1-30-11-34-24Z" fill="#fff" opacity=".28"/>
+</svg>

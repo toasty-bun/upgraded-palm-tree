@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import PaletteEditor from "./PaletteEditor.jsx";
+import WatercolorDot from "./WatercolorDot.jsx";
 
 export default function ColorCheckIn({ theme: t, mode, palette, todaysGroups, onAdd, onDelete, onSavePaletteEntry }) {
   const [selected, setSelected] = useState([]);
@@ -42,7 +43,7 @@ export default function ColorCheckIn({ theme: t, mode, palette, todaysGroups, on
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
-        <span style={{ fontSize: 14, fontWeight: 500, color: t.ink }}>What color is today?</span>
+        <span className="display-heading" style={{ fontSize: 20, fontWeight: 500, color: t.ink }}>What color is today?</span>
         <button
           onClick={() => setCustomizing((c) => !c)}
           style={{ border: "none", background: "transparent", color: t.accentText, fontSize: 13, fontWeight: 500 }}
@@ -55,12 +56,12 @@ export default function ColorCheckIn({ theme: t, mode, palette, todaysGroups, on
         <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 14 }}>
           {todaysGroups.map((group) => (
             <div key={group[0].checkin_group_id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <div style={{ display: "flex", borderRadius: 999, overflow: "hidden", border: `1px solid ${t.line}` }}>
+              <div className="watercolor-group">
                 {group.map((c) => (
-                  <span key={c.id} style={{ width: 16, height: 16, background: c.hex_snapshot }} />
+                  <WatercolorDot key={c.id} color={c.hex_snapshot} />
                 ))}
               </div>
-              <span style={{ fontSize: 13, fontWeight: 300, color: t.inkSoft }}>
+              <span style={{ fontSize: 13, fontWeight: 400, color: t.inkSoft }}>
                 {group.map((c) => c.label_snapshot).join(" + ")}
               </span>
               <button
@@ -94,13 +95,16 @@ export default function ColorCheckIn({ theme: t, mode, palette, todaysGroups, on
                     aria-label={`${c.label}${isSel ? ", selected" : ""}`}
                     title={c.label}
                     style={{
-                      width: 44, height: 44, borderRadius: 999, background: c.hex,
+                      width: 44, height: 44, padding: 0, borderRadius: 999, background: "transparent",
+                      display: "grid", placeItems: "center",
                       border: `3px solid ${isSel ? t.ink : "transparent"}`,
                       boxShadow: isSel ? `0 0 0 1px ${t.line}` : "none",
                       transform: isSel ? "scale(1.08)" : "none",
                       transition: "transform 140ms ease, border-color 140ms ease",
                     }}
-                  />
+                  >
+                    <WatercolorDot color={c.hex} size={38} />
+                  </button>
                   {isSel && (
                     <span
                       aria-hidden="true"
@@ -121,7 +125,7 @@ export default function ColorCheckIn({ theme: t, mode, palette, todaysGroups, on
 
           <p
             aria-live="polite"
-            style={{ margin: "0 0 12px", fontSize: 13, fontWeight: 300, color: t.inkSoft, minHeight: 18 }}
+            style={{ margin: "0 0 12px", fontSize: 13, fontWeight: 400, color: t.inkSoft, minHeight: 18 }}
           >
             {selectedLabels.length > 0 ? selectedLabels.join(" + ") : previewLabel || ""}
           </p>

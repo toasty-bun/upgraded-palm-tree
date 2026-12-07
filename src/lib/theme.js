@@ -16,12 +16,12 @@ export const THEMES = {
     danger: "#A25F5A",
   },
   dark: {
-    bg: "#16151C", surface: "#1E1D26", ink: "#ECEAF2", inkSoft: "#A5A2B0",
-    inkFaint: "#878591", line: "#2C2B36", accent: "#9DB096", accentText: "#9DB096",
-    accentSoft: "rgba(157,176,150,0.14)",
-    waveTop: "#D8B47E", waveBottom: "#9DB096",
+    bg: "#211E1C", surface: "#2B2623", ink: "#F1EAE1", inkSoft: "#C5B8AC",
+    inkFaint: "#A99B8F", line: "#443B35", accent: "#9EB398", accentText: "#9EB398",
+    accentSoft: "rgba(158,179,152,0.14)",
+    waveTop: "#D8B47E", waveBottom: "#9EB398",
     shadow: "0 1px 2px rgba(0,0,0,0.3)",
-    effortColors: { deep: "#D8B47E", steady: "#9DB096", light: "#A3A1C7" },
+    effortColors: { deep: "#D8B47E", steady: "#9EB398", light: "#A3A1C7" },
     danger: "#C0716B",
   },
 };

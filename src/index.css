@@ -49,6 +49,10 @@ h3,
   pointer-events: none;
 }
 
+.watercolor-dot-bloom {
+  mask-image: url("./assets/watercolor-mask-bloom.svg");
+}
+
 .watercolor-group {
   display: flex;
   flex-wrap: wrap;

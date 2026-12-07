@@ -53,6 +53,9 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
             const key = localDateKey(date);
             const dayRows = byDate.get(key) ?? [];
             const groups = [...groupByCheckinGroup(dayRows).values()];
+            // Keep individual pigments legible in the grid. The day details
+            // below still show every saved color, label and check-in group.
+            const previewColors = [...new Set(dayRows.map((row) => row.hex_snapshot))].slice(0, 3);
             const isToday = key === todayKey;
             const isSelected = key === selectedDate;
             return (
@@ -69,8 +72,8 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
                 }}
               >
                 <span className="calendar-pigments" aria-hidden="true">
-                  {groups.length ? groups.flat().map((c) => (
-                    <WatercolorDot key={c.id} color={c.hex_snapshot} size={34} />
+                  {previewColors.length ? previewColors.map((color) => (
+                    <WatercolorDot key={color} color={color} size={34} />
                   )) : (
                     <span style={{ width: 4, height: 4, borderRadius: "50%", background: t.line }} />
                   )}
@@ -97,19 +100,19 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
               {selectedGroups.map((group) => (
-                <div key={group[0].checkin_group_id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div key={group[0].checkin_group_id} className="calendar-record">
                   <div className="watercolor-group">
                     {group.map((c) => (
                       <WatercolorDot key={c.id} color={c.hex_snapshot} />
                     ))}
                   </div>
-                  <span style={{ fontSize: 13, fontWeight: 400, color: t.inkSoft, flex: 1 }}>
+                  <span className="calendar-record-name">
                     {group.map((c) => c.label_snapshot).join(" + ")}
                   </span>
                   <button
                     onClick={() => onDeleteGroup(group[0].checkin_group_id)}
                     aria-label={`Remove this check-in (${group.map((c) => c.label_snapshot).join(" + ")})`}
-                    style={{ border: "none", background: "transparent", color: t.inkFaint, fontSize: 13, padding: "0 4px" }}
+                    className="journal-text-button calendar-remove"
                   >
                     ✕
                   </button>

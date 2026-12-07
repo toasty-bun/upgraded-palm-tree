@@ -175,14 +175,14 @@ input[type="range"] {
 }
 
 .task-row {
-  overflow: hidden;
-  max-height: 80px;
-  transition: opacity 600ms ease, max-height 600ms ease, background 140ms ease, border-color 140ms ease;
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: opacity 600ms ease, grid-template-rows 600ms ease, background 140ms ease, border-color 140ms ease;
 }
 
 .task-row.leaving {
   opacity: 0 !important;
-  max-height: 0;
+  grid-template-rows: 0fr;
   border-bottom-width: 0 !important;
 }
 
@@ -231,7 +231,8 @@ input[type="range"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -261,7 +262,7 @@ input[type="range"] {
   gap: 12px;
 }
 
-.header-actions { gap: 4px; }
+.header-actions { gap: 4px; flex-wrap: wrap; }
 .header-status { font-size: 12px; color: var(--muted); }
 .header-theme, .settings-menu summary {
   display: grid;
@@ -322,6 +323,8 @@ input[type="range"] {
   min-height: 56px;
   margin: 1px;
   padding: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -430,6 +433,7 @@ input[type="range"] {
 
 .today-saved-colors { display: grid; gap: 4px; color: var(--ink-soft); font-size: 14px; }
 .today-saved-colors > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.today-saved-colors span { min-width: 0; overflow-wrap: anywhere; }
 .today-saved-colors button { min-width: 44px; }
 
 .save-actions { flex-wrap: wrap; }
@@ -660,8 +664,16 @@ input[type="range"] {
 
 .intention-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .intention-form :is(input, select, button) { min-height: 44px; }
-.task-row { display: flex; align-items: center; padding-inline: 8px; gap: 8px; }
-.task-row > input { width: 22px; height: 22px; flex: 0 0 auto; cursor: pointer; }
+.task-row-content { display: flex; align-items: center; min-height: 0; overflow: hidden; }
+.intention-complete {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.intention-complete input { width: 24px; height: 24px; cursor: pointer; }
+.intention-task:focus-visible { outline-offset: -3px; }
 .intention-task {
   display: flex;
   flex: 1;
@@ -677,7 +689,7 @@ input[type="range"] {
   text-align: start;
 }
 .intention-name { overflow-wrap: anywhere; font-size: 15px; }
-.intention-effort { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 11px; }
+.intention-effort { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
 
 .journal-date-navigation {
   display: grid;
@@ -716,3 +728,24 @@ input[type="range"] {
 }
 .journal-entry-footer { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; }
 .journal-delete { color: var(--muted); padding-inline: 8px; }
+
+.calendar-record {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.calendar-record-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.calendar-remove { flex: 0 0 44px; }
+.privacy-dialog { max-height: calc(100dvh - 48px); overflow-y: auto; }
+
+@media (max-width: 719px) {
+  html { scroll-padding-block-end: calc(70px + env(safe-area-inset-bottom)); }
+}
+
+.task-row[data-completed="true"] .intention-name { color: var(--muted); }

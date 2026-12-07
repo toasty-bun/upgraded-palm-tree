@@ -59,7 +59,7 @@ export default function EnergyWave({
         <svg
           viewBox={`0 0 ${W} ${H}`}
           style={{ width: "100%", height: "100%", display: "block" }}
-          role="img"
+          role={editMode ? "group" : "img"}
           aria-label={`Energy curve for ${dayLabel}. ${summary}`}
         >
           <defs>
@@ -136,7 +136,7 @@ export default function EnergyWave({
           <span
             key={h}
             aria-hidden="true"
-            className={`mono${h % 6 === 2 ? "" : " energy-tick-secondary"}`}
+            className={`mono energy-tick${h % 6 === 2 ? "" : " energy-tick-secondary"}`}
             style={{
               position: "absolute", top: "94%", left: `${xPct(i)}%`, transform: "translateX(-50%)",
               fontSize: 10, color: t.inkFaint, whiteSpace: "nowrap",

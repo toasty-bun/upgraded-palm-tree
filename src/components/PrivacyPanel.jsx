@@ -76,6 +76,7 @@ export default function PrivacyPanel({ theme: t, mode, onClose, onExport, onDele
     >
       <div
         ref={dialogRef}
+        className="privacy-dialog"
         role="dialog"
         aria-modal="true"
         aria-label="Privacy and your data"

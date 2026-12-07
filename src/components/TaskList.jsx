@@ -59,31 +59,35 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
           return (
             <div
               key={task.id}
+              data-completed={task.done}
               className={`task task-row${leavingIds.includes(task.id) ? " leaving" : ""}`}
               style={{
                 borderBottom: `1px solid ${t.line}`,
                 borderLeft: `2px solid ${isSel ? c : "transparent"}`,
                 background: isSel ? t.accentSoft : "transparent",
-                opacity: task.done ? 0.4 : 1,
               }}
             >
-              <input
-                type="checkbox"
-                checked={task.done}
-                aria-label={`Mark "${task.name}" done`}
-                onChange={() => onToggleDone(task)}
-                style={{ accentColor: t.accent }}
-              />
-              <button className="intention-task" type="button" aria-pressed={isSel}
-                onClick={() => onSelect(isSel ? null : task.id)}>
-                <span className="intention-name" style={{ textDecoration: task.done ? "line-through" : "none" }}>
-                  {task.name}
-                </span>
-                <span className="intention-effort" style={{ color: c }}>
-                  <WatercolorDot color={c} size={13} />
-                  {EFFORT[task.effort].label}
-                </span>
-              </button>
+              <div className="task-row-content">
+                <label className="intention-complete">
+                  <input
+                    type="checkbox"
+                    checked={task.done}
+                    aria-label={`Mark "${task.name}" done`}
+                    onChange={() => onToggleDone(task)}
+                    style={{ accentColor: t.accent }}
+                  />
+                </label>
+                <button className="intention-task" type="button" aria-pressed={isSel}
+                  onClick={() => onSelect(isSel ? null : task.id)}>
+                  <span className="intention-name" style={{ textDecoration: task.done ? "line-through" : "none" }}>
+                    {task.name}
+                  </span>
+                  <span className="intention-effort" style={{ color: c }}>
+                    <WatercolorDot color={c} size={13} />
+                    {EFFORT[task.effort].label}
+                  </span>
+                </button>
+              </div>
             </div>
           );
         })}

@@ -37,7 +37,7 @@ export default function EnergyWave({
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "0 16px", gap: 12, marginBottom: 8 }}>
         <span className="display-heading" style={{ fontSize: 16, letterSpacing: "0.04em", color: t.ink }}>
-          ENERGY · {dayLabel.toUpperCase()}
+          Your energy today · {dayLabel}
         </span>
         <button
           onClick={onToggleEdit}
@@ -52,7 +52,7 @@ export default function EnergyWave({
         A rough guide that nudges itself from what you check in and finish — not a verdict, and always adjustable.
       </p>
       <p className="mono" style={{ margin: "0 16px 14px", fontSize: 10.5, letterSpacing: "0.04em", color: t.inkFaint }}>
-        {summary.toUpperCase()}
+        {summary}
       </p>
 
       <div style={{ position: "relative", width: "100%", aspectRatio: `${W} / ${H}` }}>

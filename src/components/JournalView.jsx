@@ -69,7 +69,7 @@ export default function JournalView({
         <button onClick={() => onChangeDate(addDays(selectedDate, -1))} aria-label="Previous day" style={navBtnStyle(t)}>‹</button>
         <div style={{ textAlign: "center" }}>
           <span className="display-heading" style={{ fontSize: 17, color: t.ink }}>
-            {dateLabel.toUpperCase()}
+            {dateLabel}
           </span>
           <div style={{ height: 18 }}>
             {!isToday && (

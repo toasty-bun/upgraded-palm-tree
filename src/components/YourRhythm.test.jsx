@@ -10,11 +10,6 @@ function setup(onReset) {
     <YourRhythm
       theme={t}
       weekLog={[]}
-      checkins={[]}
-      calendarMonth={new Date(2026, 0, 1)}
-      onPrevMonth={vi.fn()}
-      onNextMonth={vi.fn()}
-      onDeleteCheckinGroup={vi.fn()}
       onReset={onReset}
     />
   );

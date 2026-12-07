@@ -22,24 +22,24 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
         <button
           onClick={onPrevMonth}
           aria-label="Previous month"
-          style={{ border: `1px solid ${t.line}`, background: t.surface, color: t.inkSoft, borderRadius: 999, width: 32, height: 32 }}
+          style={{ border: `1px solid ${t.line}`, background: t.surface, color: t.inkSoft, borderRadius: 999, width: 44, height: 44 }}
         >
           ‹
         </button>
         <span className="display-heading" style={{ fontSize: 17, color: t.ink }}>
-          {MONTH_NAMES[monthIdx].toUpperCase()} {year}
+          {MONTH_NAMES[monthIdx]} {year}
         </span>
         <button
           onClick={onNextMonth}
           aria-label="Next month"
-          style={{ border: `1px solid ${t.line}`, background: t.surface, color: t.inkSoft, borderRadius: 999, width: 32, height: 32 }}
+          style={{ border: `1px solid ${t.line}`, background: t.surface, color: t.inkSoft, borderRadius: 999, width: 44, height: 44 }}
         >
           ›
         </button>
       </div>
 
       <div style={{
-        background: t.surface, border: `1px solid ${t.line}`, borderRadius: 16, padding: 16, boxShadow: t.shadow,
+        background: t.surface, border: `1px solid ${t.line}`, borderRadius: 16, padding: "clamp(8px, 2vw, 16px)",
       }}>
         <div className="calendar-grid" style={{ marginBottom: 6 }}>
           {WEEKDAYS.map((w) => (
@@ -58,24 +58,24 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
             return (
               <button
                 key={key}
+                className="calendar-day"
                 onClick={() => setSelectedDate(isSelected ? null : key)}
                 aria-label={`${date.toDateString()}${groups.length ? `, ${groups.length} check-in${groups.length > 1 ? "s" : ""}` : ", no check-ins"}`}
                 aria-pressed={isSelected}
+                aria-current={isToday ? "date" : undefined}
                 style={{
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
-                  padding: "6px 2px", borderRadius: 8, minHeight: 44,
                   background: isSelected ? t.accentSoft : "transparent",
                   border: isToday ? `1.5px solid ${t.accent}` : "1.5px solid transparent",
                 }}
               >
-                <span className="mono" style={{ fontSize: 10, color: t.inkFaint }}>{date.getDate()}</span>
                 <span className="calendar-pigments" aria-hidden="true">
                   {groups.length ? groups.flat().map((c) => (
-                    <WatercolorDot key={c.id} color={c.hex_snapshot} size={15} />
+                    <WatercolorDot key={c.id} color={c.hex_snapshot} size={34} />
                   )) : (
                     <span style={{ width: 4, height: 4, borderRadius: "50%", background: t.line }} />
                   )}
                 </span>
+                <span className="calendar-day-number" data-recorded={dayRows.length > 0}>{date.getDate()}</span>
               </button>
             );
           })}
@@ -88,7 +88,7 @@ export default function ColorCalendar({ theme: t, checkins, month, onPrevMonth, 
           background: t.surface, border: `1px solid ${t.line}`, boxShadow: t.shadow,
         }}>
           <span className="mono" style={{ fontSize: 10.5, letterSpacing: "0.1em", color: t.inkFaint }}>
-            {new Date(selectedDate + "T00:00:00").toDateString().toUpperCase()}
+            {new Date(selectedDate + "T00:00:00").toDateString()}
           </span>
           {selectedGroups.length === 0 ? (
             <p style={{ margin: "10px 0 0", fontSize: 13, fontWeight: 400, color: t.inkSoft }}>

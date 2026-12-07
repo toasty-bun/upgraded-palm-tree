@@ -58,7 +58,7 @@ export default function WeekView({ theme: t, weekLog }) {
         }}
       >
         <span className="mono" style={{ fontSize: 11, letterSpacing: "0.14em", color: t.inkSoft }}>
-          YOUR RHYTHM · THIS WEEK
+          Your rhythm this week
         </span>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 10, marginTop: 20, height: 110 }}>
           {DAYS.map((d, i) => {

@@ -78,6 +78,7 @@ export default function PaletteEditor({ theme: t, mode, palette, onSave }) {
         <WatercolorDot color={newHex} size={18} />
         <input
           type="text"
+          id="new-palette-label"
           value={newLabel}
           onChange={(e) => setNewLabel(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addCustom()}

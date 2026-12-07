@@ -7,13 +7,13 @@
 // or in front of actual readable text.
 export const THEMES = {
   light: {
-    bg: "#FAF9F6", surface: "#FFFFFF", ink: "#23222B", inkSoft: "#6E6B7A",
-    inkFaint: "#72707A", line: "#E8E6E0", accent: "#7E8C7A", accentText: "#697566",
+    bg: "#F8F5EE", surface: "#EEE9E3", ink: "#393139", inkSoft: "#655D65",
+    inkFaint: "#696169", line: "#D8CEC4", accent: "#718368", accentText: "#51674E",
     accentSoft: "rgba(126,140,122,0.12)",
     waveTop: "#C9A26B", waveBottom: "#7E8C7A",
     shadow: "0 1px 2px rgba(35,34,43,0.04)",
-    effortColors: { deep: "#896D46", steady: "#697566", light: "#707086" },
-    danger: "#A25F5A",
+    effortColors: { deep: "#755A38", steady: "#51674E", light: "#625C79" },
+    danger: "#8B4844",
   },
   dark: {
     bg: "#19191B", surface: "#242427", ink: "#F1EAE1", inkSoft: "#C5B8AC",

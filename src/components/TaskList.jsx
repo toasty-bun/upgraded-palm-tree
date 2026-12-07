@@ -14,7 +14,7 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
   return (
     <section className="task-panel" style={{ background: t.surface, border: `1px solid ${t.line}`, boxShadow: t.shadow }}>
       <h2 style={{ fontSize: 21, fontWeight: 500, color: t.ink, margin: "0 0 16px" }}>
-        Today
+        Today's intentions
       </h2>
 
       <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
@@ -88,7 +88,7 @@ export default function TaskList({ theme: t, mode, tasks, selected, onSelect, on
                 {task.name}
               </span>
               <span className="mono" style={{ fontSize: 10, letterSpacing: "0.08em", color: c }}>
-                {EFFORT[task.effort].label.toUpperCase()}
+                {EFFORT[task.effort].label}
               </span>
             </div>
           );

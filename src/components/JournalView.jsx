@@ -29,18 +29,28 @@ export default function JournalView({
   const [draftDate, setDraftDate] = useState(null);
   const showDraft = draftDate === selectedDate;
 
-  // Protect against closing/reloading the tab while an autosave is pending.
-  const dirtyCount = useRef(0);
-  useEffect(() => () => window.removeEventListener("beforeunload", beforeUnloadHandler), []);
-  const handleDirtyChange = (isDirty) => {
-    dirtyCount.current += isDirty ? 1 : -1;
-    if (dirtyCount.current > 0) window.addEventListener("beforeunload", beforeUnloadHandler);
+  // Keep one pending-save marker per editor, even when the user types several
+  // times before the debounce expires.
+  const dirtyEntries = useRef(new Set());
+  useEffect(() => {
+    const pending = dirtyEntries.current;
+    return () => {
+      pending.clear();
+      window.removeEventListener("beforeunload", beforeUnloadHandler);
+    };
+  }, [selectedDate]);
+  const handleDirtyChange = (key, isDirty) => {
+    if (isDirty) dirtyEntries.current.add(key);
+    else dirtyEntries.current.delete(key);
+    if (dirtyEntries.current.size) window.addEventListener("beforeunload", beforeUnloadHandler);
     else window.removeEventListener("beforeunload", beforeUnloadHandler);
   };
 
   const todayKey = localDateKey();
   const isToday = selectedDate === todayKey;
-  const dateLabel = new Date(`${selectedDate}T00:00:00`).toDateString();
+  const dateLabel = new Date(`${selectedDate}T12:00:00`).toLocaleDateString(undefined, {
+    weekday: "long", month: "long", day: "numeric", year: "numeric",
+  });
 
   const exportAll = () => {
     const text = exportJournalText(entries);
@@ -55,29 +65,17 @@ export default function JournalView({
 
   return (
     <section>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 }}>
-        <button onClick={() => onChangeDate(addDays(selectedDate, -1))} aria-label="Previous day" style={navBtnStyle(t)}>‹</button>
-        <div style={{ textAlign: "center" }}>
-          <span className="display-heading" style={{ fontSize: 17, color: t.ink }}>
-            {dateLabel}
-          </span>
-          <div style={{ height: 18 }}>
-            {!isToday && (
-              <button
-                onClick={() => onChangeDate(todayKey)}
-                style={{ border: "none", background: "transparent", color: t.accentText, fontSize: 12, fontWeight: 500 }}
-              >
-                Jump to today
-              </button>
-            )}
-          </div>
-        </div>
-        <button onClick={() => onChangeDate(addDays(selectedDate, 1))} aria-label="Next day" style={navBtnStyle(t)}>›</button>
+      <div className="journal-date-navigation">
+        <button onClick={() => onChangeDate(addDays(selectedDate, -1))} aria-label="Previous day">‹</button>
+        <time dateTime={selectedDate}>{dateLabel}</time>
+        <button onClick={() => onChangeDate(addDays(selectedDate, 1))} aria-label="Next day">›</button>
       </div>
+      {!isToday && (
+        <button className="journal-text-button" onClick={() => onChangeDate(todayKey)}>Jump to today</button>
+      )}
 
-      <p style={{ textAlign: "center", fontSize: 12.5, fontWeight: 300, color: t.inkFaint, margin: "0 0 20px" }}>
-        Your entries are private to your account and are never used
-        for advertising or AI analysis.
+      <p className="journal-privacy-note">
+        Your entries are private to your account and are never used for advertising or AI analysis.
       </p>
 
       {dayGroups.length > 0 && (
@@ -98,6 +96,7 @@ export default function JournalView({
 
       <JournalReflection key={selectedDate} onSave={(body) => onCreateEntry(selectedDate, body, null)} />
 
+      {dayEntries.length > 0 && <h2 className="journal-entries-heading">Entries</h2>}
       {dayEntries.map((entry) => (
         <JournalEntry
           key={entry.id}
@@ -106,8 +105,11 @@ export default function JournalView({
           dayGroups={dayGroups}
           onCreate={onCreateEntry}
           onUpdate={onUpdateEntry}
-          onDelete={onDeleteEntry}
-          onDirtyChange={handleDirtyChange}
+          onDelete={async (id) => {
+            await onDeleteEntry(id);
+            handleDirtyChange(id, false);
+          }}
+          onDirtyChange={(isDirty) => handleDirtyChange(entry.id, isDirty)}
         />
       ))}
 
@@ -122,7 +124,7 @@ export default function JournalView({
           onUpdate={onUpdateEntry}
           onDelete={onDeleteEntry}
           onDiscardDraft={() => setDraftDate(null)}
-          onDirtyChange={handleDirtyChange}
+          onDirtyChange={(isDirty) => handleDirtyChange(`draft-${selectedDate}`, isDirty)}
         />
       )}
 
@@ -150,11 +152,4 @@ export default function JournalView({
 function beforeUnloadHandler(e) {
   e.preventDefault();
   e.returnValue = "";
-}
-
-function navBtnStyle(t) {
-  return {
-    border: `1px solid ${t.line}`, background: t.surface, color: t.inkSoft,
-    borderRadius: 999, width: 32, height: 32,
-  };
 }

@@ -87,7 +87,7 @@ export default function JournalEntry({
   return (
     <div className="journal-card" style={{ background: t.surface, border: `1px solid ${t.line}`, boxShadow: t.shadow }}>
       {dayGroups.length > 0 && (
-        <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+        <div className="journal-links">
           {dayGroups.map((group) => {
             const gid = group[0].checkin_group_id;
             const active = linkedGroupId === gid;
@@ -99,8 +99,8 @@ export default function JournalEntry({
                 aria-pressed={active}
                 aria-label={`${active ? "Linked to" : "Link entry to"} ${label}`}
                 title={label}
+                className="journal-link"
                 style={{
-                  display: "flex", flexWrap: "wrap", gap: 2, maxWidth: "100%", borderRadius: 12, padding: 3, background: "transparent",
                   border: `2px solid ${active ? t.ink : "transparent"}`,
                   boxShadow: active ? `0 0 0 1px ${t.line}` : "none",
                 }}
@@ -128,7 +128,7 @@ export default function JournalEntry({
         }}
       />
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
+      <div className="journal-entry-footer">
         {status === "error" ? (
           <button
             onClick={retry}
@@ -149,7 +149,7 @@ export default function JournalEntry({
           <button
             onClick={remove}
             aria-label="Delete this entry"
-            style={{ border: "none", background: "transparent", color: t.inkFaint, fontSize: 12.5, padding: "2px 4px" }}
+            className="journal-text-button journal-delete"
           >
             Delete
           </button>

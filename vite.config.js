@@ -36,7 +36,7 @@ export default defineConfig({
         // Precache only the built app shell (JS/CSS/HTML/fonts/icons) — never API
         // responses. navigateFallback keeps client-side routing working
         // offline once the shell itself is cached.
-        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webp,ico,woff2}"],
         navigateFallback: "/index.html",
         runtimeCaching: [
           {

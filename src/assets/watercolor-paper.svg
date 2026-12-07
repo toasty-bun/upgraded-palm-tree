@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112">
-  <filter id="tooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".31 .49" numOctaves="3" seed="33" stitchTiles="stitch"/>
-    <feColorMatrix values="2.5 0 0 0 -.75  2.5 0 0 0 -.75  2.5 0 0 0 -.75  0 0 0 0 .25"/>
-  </filter>
-  <path d="M0 0h112v112H0z" filter="url(#tooth)"/>
-</svg>

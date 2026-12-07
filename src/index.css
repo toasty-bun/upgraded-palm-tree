@@ -39,44 +39,17 @@ h3,
 }
 
 .watercolor-dot {
-  --wash-center: 37% 47%;
-  --pool-center: 22% 20%;
-  --bleed-angle: 142deg;
-  --bleed-tint: #cf8a70;
-  --paper-size: clamp(20px, var(--dot-size), 58px);
-  --pool: color-mix(in oklab, var(--pigment) 63%, #37303c);
-  --bleed: color-mix(in oklab, var(--pigment) 72%, var(--bleed-tint));
-  --diluted: color-mix(in oklab, var(--pigment) 42%, #fff4df);
   display: inline-block;
   width: var(--dot-size);
   max-width: 100%;
   aspect-ratio: 1;
-  background-color: var(--pigment);
-  background-image:
-    url("./assets/watercolor-paper.svg"),
-    radial-gradient(ellipse at var(--wash-center), var(--diluted), transparent 53%),
-    radial-gradient(ellipse at var(--pool-center), var(--pool), transparent 64%),
-    linear-gradient(var(--bleed-angle), var(--pool) 4%, transparent 43%, var(--bleed) 70%, var(--pool) 100%);
-  background-size: var(--paper-size) var(--paper-size), 100% 100%, 100% 100%, 100% 100%;
-  background-blend-mode: soft-light, normal, normal, normal;
-  mask: url("./assets/watercolor-mask.svg") center / contain no-repeat;
+  background: var(--pigment) url("./assets/watercolor-palette.webp") no-repeat;
+  clip-path: ellipse(47% 47% at 50% 50%);
   pointer-events: none;
 }
 
-.watercolor-dot-bloom {
-  --wash-center: 67% 39%;
-  --pool-center: 28% 73%;
-  --bleed-angle: 19deg;
-  --bleed-tint: #9771a4;
-  mask-image: url("./assets/watercolor-mask-bloom.svg");
-}
-
-.watercolor-dot-tide {
-  --wash-center: 55% 70%;
-  --pool-center: 25% 19%;
-  --bleed-angle: 71deg;
-  --bleed-tint: #6098aa;
-  mask-image: url("./assets/watercolor-mask-tide.svg");
+.watercolor-dot-tinted {
+  background-blend-mode: luminosity;
 }
 
 .watercolor-group {

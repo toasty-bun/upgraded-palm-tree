@@ -1,24 +1,26 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import ColorCheckIn from "./ColorCheckIn.jsx";
 import { THEMES } from "../lib/theme.js";
 import { DEFAULT_PALETTE } from "../lib/emotion.js";
 
 const t = THEMES.light;
 
-function setup(onAdd = vi.fn().mockResolvedValue([])) {
-  render(
+function setup(onAdd = vi.fn().mockResolvedValue([]), palette = DEFAULT_PALETTE) {
+  const onToggleCustomize = vi.fn();
+  const { container } = render(
     <ColorCheckIn
       theme={t}
       mode="light"
-      palette={DEFAULT_PALETTE}
+      palette={palette}
       todaysGroups={[]}
       onAdd={onAdd}
       onDelete={vi.fn()}
       onSavePaletteEntry={vi.fn()}
+      onToggleCustomize={onToggleCustomize}
     />
   );
-  return { onAdd };
+  return { onAdd, onToggleCustomize, container };
 }
 
 describe("ColorCheckIn selection feedback", () => {
@@ -48,4 +50,15 @@ describe("ColorCheckIn selection feedback", () => {
     });
     expect(await screen.findByText("Couldn't save — try again")).toBeInTheDocument();
   });
+});
+
+
+it("puts the custom-color control before saved custom swatches", () => {
+  const palette = [...DEFAULT_PALETTE, { key: "custom-ocean", label: "Ocean", hex: "#123456" }];
+  const { container, onToggleCustomize } = setup(undefined, palette);
+  const controls = within(container.querySelector(".emotion-grid")).getAllByRole("button");
+  expect(controls[8]).toHaveAccessibleName("Choose your own color");
+  expect(controls[9]).toHaveAccessibleName("Ocean");
+  fireEvent.click(controls[8]);
+  expect(onToggleCustomize).toHaveBeenCalledOnce();
 });

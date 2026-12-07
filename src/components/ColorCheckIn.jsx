@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_PALETTE } from "../lib/emotion.js";
 import PaletteEditor from "./PaletteEditor.jsx";
 import WatercolorDot from "./WatercolorDot.jsx";
+
+const BUILT_IN_KEYS = new Set(DEFAULT_PALETTE.map(({ key }) => key));
 
 export default function ColorCheckIn({
   theme: t, mode, palette, todaysGroups, onAdd, onDelete, onSavePaletteEntry,
@@ -13,6 +16,10 @@ export default function ColorCheckIn({
   useEffect(() => () => clearTimeout(saveTimer.current), []);
 
   const selectedColors = selected.map((key) => palette.find((color) => color.key === key)).filter(Boolean);
+
+  const firstCustom = palette.findIndex(({ key }) => !BUILT_IN_KEYS.has(key));
+  const choices = [...palette];
+  choices.splice(firstCustom === -1 ? choices.length : firstCustom, 0, null);
 
   const toggle = (key) => {
     setSelected((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
@@ -64,7 +71,18 @@ export default function ColorCheckIn({
       ) : (
         <>
           <div className="emotion-grid">
-            {palette.map((color) => {
+            {choices.map((color) => {
+              if (!color) {
+                return (
+                  <button key="choose-color" className="emotion-choice" type="button" onClick={() => {
+                    onToggleCustomize();
+                    requestAnimationFrame(() => document.getElementById("new-palette-label")?.focus());
+                  }}>
+                    <span className="emotion-art emotion-add" aria-hidden="true">+</span>
+                    <span>Choose your own color</span>
+                  </button>
+                );
+              }
               const pressed = selected.includes(color.key);
               return (
                 <button key={color.key} type="button" className="emotion-choice" onClick={() => toggle(color.key)}
@@ -77,13 +95,6 @@ export default function ColorCheckIn({
                 </button>
               );
             })}
-            <button className="emotion-choice" type="button" onClick={() => {
-              onToggleCustomize();
-              requestAnimationFrame(() => document.getElementById("new-palette-label")?.focus());
-            }}>
-              <span className="emotion-art emotion-add" aria-hidden="true">+</span>
-              <span>Add a color</span>
-            </button>
           </div>
 
           <div className="save-actions">

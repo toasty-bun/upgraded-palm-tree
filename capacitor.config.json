@@ -2,11 +2,11 @@
   "appId": "com.tidelineapp.app",
   "appName": "Tideline",
   "webDir": "dist",
-  "backgroundColor": "#17161E",
+  "backgroundColor": "#19191B",
   "plugins": {
     "SplashScreen": {
       "launchAutoHide": false,
-      "backgroundColor": "#17161E",
+      "backgroundColor": "#19191B",
       "androidSplashResourceName": "splash",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false

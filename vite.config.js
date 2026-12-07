@@ -20,8 +20,8 @@ export default defineConfig({
         short_name: "Tideline",
         description:
           "A quiet space to understand your energy, explore your emotions, and move through your days at your own pace.",
-        theme_color: "#211E1C",
-        background_color: "#211E1C",
+        theme_color: "#19191B",
+        background_color: "#19191B",
         display: "standalone",
         start_url: "/",
         scope: "/",

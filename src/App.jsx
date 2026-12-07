@@ -26,7 +26,6 @@ import AuthScreen from "./components/AuthScreen.jsx";
 import Splash from "./components/Splash.jsx";
 import ColorCheckIn from "./components/ColorCheckIn.jsx";
 import ColorCalendar from "./components/ColorCalendar.jsx";
-import TodayReflection from "./components/TodayReflection.jsx";
 import JournalNavigation, { JournalIcon } from "./components/JournalNavigation.jsx";
 import InstallPrompt from "./components/InstallPrompt.jsx";
 import UpdateBanner from "./components/UpdateBanner.jsx";
@@ -523,7 +522,6 @@ export default function App() {
                 onAdd={handleAddCheckin} onDelete={handleDeleteCheckin} onSavePaletteEntry={handleSavePaletteEntry}
                 customizing={customizing} onToggleCustomize={() => setCustomizing((open) => !open)}
               />
-              <TodayReflection key={todayKey} onSave={(body) => handleCreateJournalEntry(todayKey, body, null)} />
               <button className="journal-text-button" onClick={() => { setJournalDate(todayKey); navigate("journal"); }}>
                 Write in your journal →
               </button>
@@ -554,15 +552,13 @@ export default function App() {
               </section>
             </div>
 
-            {view === "journal" && (
-              <section className="workspace-journal" aria-labelledby="journal-heading">
-                <h1 id="journal-heading">Journal</h1>
-                <JournalView theme={t} entries={journalEntries} checkins={checkins}
-                  selectedDate={journalDate} onChangeDate={setJournalDate}
-                  onCreateEntry={handleCreateJournalEntry} onUpdateEntry={handleUpdateJournalEntry}
-                  onDeleteEntry={handleDeleteJournalEntry} />
-              </section>
-            )}
+            <section className="workspace-journal" hidden={view !== "journal"} aria-labelledby="journal-heading">
+              <h1 id="journal-heading">Journal</h1>
+              <JournalView theme={t} entries={journalEntries} checkins={checkins}
+                selectedDate={journalDate} onChangeDate={setJournalDate}
+                onCreateEntry={handleCreateJournalEntry} onUpdateEntry={handleUpdateJournalEntry}
+                onDeleteEntry={handleDeleteJournalEntry} />
+            </section>
           </main>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function TodayReflection({ onSave }) {
+export default function JournalReflection({ onSave }) {
   const [body, setBody] = useState("");
   const [status, setStatus] = useState("idle");
 
@@ -20,9 +20,9 @@ export default function TodayReflection({ onSave }) {
   return (
     <form className="reflection-sheet" onSubmit={save} aria-labelledby="reflection-heading">
       <h2 id="reflection-heading">A little space for yourself</h2>
-      <label htmlFor="today-reflection">What's taking up space in your mind today?</label>
+      <label htmlFor="journal-reflection">What's taking up space in your mind?</label>
       <textarea
-        id="today-reflection"
+        id="journal-reflection"
         rows={3}
         value={body}
         onChange={(event) => {

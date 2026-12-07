@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, localDateKey } from "../lib/emotion.js";
 import { exportJournalText } from "../lib/journal.js";
 import JournalEntry from "./JournalEntry.jsx";
+import JournalReflection from "./JournalReflection.jsx";
 import WatercolorDot from "./WatercolorDot.jsx";
 
 export default function JournalView({
@@ -25,19 +26,8 @@ export default function JournalView({
     return [...map.values()];
   }, [checkins, selectedDate]);
 
-  const [showDraft, setShowDraft] = useState(dayEntries.length === 0);
-  useEffect(() => {
-    setShowDraft(entries.filter((e) => e.local_date === selectedDate).length === 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedDate]);
-
-  // A saved draft becomes one of the regular entries below; deleting a day's
-  // last remaining entry brings back a fresh blank one.
-  const handleDraftSaved = () => setShowDraft(false);
-  const handleDeleteEntry = async (id) => {
-    await onDeleteEntry(id);
-    if (dayEntries.length <= 1) setShowDraft(true);
-  };
+  const [draftDate, setDraftDate] = useState(null);
+  const showDraft = draftDate === selectedDate;
 
   // Protect against closing/reloading the tab while an autosave is pending.
   const dirtyCount = useRef(0);
@@ -86,7 +76,7 @@ export default function JournalView({
       </div>
 
       <p style={{ textAlign: "center", fontSize: 12.5, fontWeight: 300, color: t.inkFaint, margin: "0 0 20px" }}>
-        A little space for yourself. Your entries are private to your account and are never used
+        Your entries are private to your account and are never used
         for advertising or AI analysis.
       </p>
 
@@ -106,6 +96,8 @@ export default function JournalView({
         </div>
       )}
 
+      <JournalReflection key={selectedDate} onSave={(body) => onCreateEntry(selectedDate, body, null)} />
+
       {dayEntries.map((entry) => (
         <JournalEntry
           key={entry.id}
@@ -114,36 +106,35 @@ export default function JournalView({
           dayGroups={dayGroups}
           onCreate={onCreateEntry}
           onUpdate={onUpdateEntry}
-          onDelete={handleDeleteEntry}
+          onDelete={onDeleteEntry}
           onDirtyChange={handleDirtyChange}
         />
       ))}
 
       {showDraft && (
         <JournalEntry
-          key={`draft-${selectedDate}-${dayEntries.length}`}
+          key={`draft-${selectedDate}`}
           theme={t}
           entry={null}
           dayGroups={dayGroups}
           onCreate={(body, groupId) => onCreateEntry(selectedDate, body, groupId)}
-          onCreated={handleDraftSaved}
+          onCreated={() => setDraftDate((date) => date === selectedDate ? null : date)}
           onUpdate={onUpdateEntry}
-          onDelete={handleDeleteEntry}
-          onDiscardDraft={() => setShowDraft(false)}
+          onDelete={onDeleteEntry}
+          onDiscardDraft={() => setDraftDate(null)}
           onDirtyChange={handleDirtyChange}
-          autoFocus={dayEntries.length === 0}
         />
       )}
 
       {!showDraft && (
         <button
-          onClick={() => setShowDraft(true)}
+          onClick={() => setDraftDate(selectedDate)}
           style={{
             border: `1px solid ${t.line}`, background: "transparent", color: t.accentText,
             borderRadius: 10, padding: "8px 16px", fontSize: 13, fontWeight: 500,
           }}
         >
-          + Write another entry
+          {dayEntries.length ? "+ Write another entry" : "+ Write a journal entry"}
         </button>
       )}
 

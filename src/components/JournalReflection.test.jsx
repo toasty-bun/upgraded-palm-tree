@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import TodayReflection from "./TodayReflection.jsx";
+import JournalReflection from "./JournalReflection.jsx";
 
 it("saves a reflection only on request and keeps the draft when saving fails", async () => {
   const onSave = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({});
-  render(<TodayReflection onSave={onSave} />);
+  render(<JournalReflection onSave={onSave} />);
 
   const draft = screen.getByRole("textbox");
   const save = screen.getByRole("button", { name: "Save reflection" });

@@ -412,10 +412,13 @@ input[type="range"] {
   display: grid;
   place-items: center;
   width: min(100%, 92px);
+  grid-template-columns: minmax(0, 1fr);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 2px solid transparent;
 }
+
+.emotion-art .watercolor-dot { width: 100%; }
 
 .emotion-choice[aria-pressed="true"] .emotion-art { border-color: var(--accent-text); }
 .emotion-checkmark {

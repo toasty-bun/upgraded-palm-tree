@@ -7,7 +7,7 @@
     "SplashScreen": {
       "launchAutoHide": false,
       "backgroundColor": "#19191B",
-      "androidSplashResourceName": "splash",
+      "androidSplashResourceName": "tideline_splash_blank",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false
     }

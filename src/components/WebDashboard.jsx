@@ -83,6 +83,7 @@ export default function WebDashboard({ greeting, blocks }) {
           className="dashboard-panel"
           key={id}
           data-dashboard-block={id}
+          data-arranging={editing ? "" : undefined}
           data-drop-target={editing && target === id && dragged !== id ? "" : undefined}
           onDragOver={(event) => {
             if (!dragged || dragged === id) return;
@@ -102,15 +103,15 @@ export default function WebDashboard({ greeting, blocks }) {
         >
           {editing && (
             <div className="dashboard-block-controls">
-              <span className="dashboard-drag-handle" draggable="true" onDragStart={(event) => {
+              <span className="dashboard-drag-handle" draggable="true" title={`Drag ${labels[id]}`} onDragStart={(event) => {
                 event.dataTransfer.effectAllowed = "move";
                 event.dataTransfer.setData("text/plain", labels[id]);
                 setDragged(id);
-              }} onDragEnd={endDrag}><span aria-hidden="true">⠿</span> {labels[id]}</span>
+              }} onDragEnd={endDrag}><span aria-hidden="true">⠿</span></span>
               <button type="button" aria-label={`Move ${labels[id]} earlier`} aria-disabled={position === 0}
-                onClick={(event) => move(id, position - 1, event.currentTarget)}>←</button>
+                title="Move earlier" onClick={(event) => move(id, position - 1, event.currentTarget)}>←</button>
               <button type="button" aria-label={`Move ${labels[id]} later`} aria-disabled={position === order.length - 1}
-                onClick={(event) => move(id, position + 1, event.currentTarget)}>→</button>
+                title="Move later" onClick={(event) => move(id, position + 1, event.currentTarget)}>→</button>
             </div>
           )}
           {blocks[id]}

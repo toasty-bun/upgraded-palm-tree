@@ -764,36 +764,46 @@ input[type="range"] {
   gap: 0 16px;
 }
 
+.dashboard-panel[data-arranging] {
+  align-self: start;
+  padding: 0 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
 .dashboard-panel[data-drop-target] {
   outline: 2px dashed var(--accent-text);
-  outline-offset: 5px;
-  border-radius: 12px;
+  outline-offset: 3px;
 }
 
 .dashboard-block-controls {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 12px;
-  padding-inline: 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper);
 }
 
 .dashboard-drag-handle {
-  flex: 1;
-  padding-block: 10px;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
   cursor: grab;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: 18px;
 }
+
+.dashboard-drag-handle:active { cursor: grabbing; }
 
 .dashboard-block-controls button {
   min-width: 44px;
   min-height: 44px;
+  border-radius: 8px;
+  background: transparent;
   color: var(--accent-text);
 }
 
+.dashboard-block-controls button:not([aria-disabled="true"]):hover { background: var(--accent-wash); }
 .dashboard-block-controls button[aria-disabled="true"] { color: var(--muted); }
 
 @media (min-width: 720px) {

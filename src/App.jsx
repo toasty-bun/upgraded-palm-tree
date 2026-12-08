@@ -18,6 +18,7 @@ import {
 import { exportAllDataText } from "./lib/exportAll.js";
 import { deleteAccount } from "./lib/accountDeletion.js";
 import { supabase, supabaseReady } from "./lib/supabase.js";
+import { isNative } from "./lib/platform.js";
 import Onboarding from "./components/Onboarding.jsx";
 import EnergyWave from "./components/EnergyWave.jsx";
 import TaskList from "./components/TaskList.jsx";
@@ -49,6 +50,7 @@ const REMOVE_AFTER_MS = 3200; // ...and is removed
 const HOME_VIEW = "today";
 
 export default function App() {
+  const native = isNative();
   const [mode, setMode] = useState("light");
   const t = THEMES[mode];
 
@@ -359,6 +361,7 @@ export default function App() {
   const splash = !splashDone && (
     <Splash
       theme={t}
+      web={!native}
       ready={session !== undefined && (supabaseReady ? !userId || loaded : loaded)}
       onDone={() => setSplashDone(true)}
     />
@@ -460,14 +463,17 @@ export default function App() {
   return (
     <>
       {splash}
-      <div className="journal-app" style={{
+      <div className="journal-app" data-platform={native ? "native" : "web"} style={{
         "--page": t.bg, "--paper": t.surface, "--ink": t.ink, "--ink-soft": t.inkSoft,
         "--muted": t.inkFaint, "--line": t.line, "--accent-text": t.accentText,
         "--accent-wash": t.accentSoft, "--danger": t.danger,
       }}>
         <div className="journal-shell">
           <header className="journal-header">
-            <button className="journal-wordmark" onClick={() => navigate("today")} aria-label="Tideline home">tideline</button>
+            <button className="journal-wordmark" onClick={() => {
+              if (native) navigate("today");
+              else window.scrollTo(0, 0);
+            }} aria-label="Tideline home">tideline</button>
             <div className="header-actions">
               <span className="header-status" role="status" data-error={saveStatus === "error"}>{statusLabel}</span>
               <button className="header-theme" onClick={() => setMode(mode === "light" ? "dark" : "light")}
@@ -500,7 +506,7 @@ export default function App() {
             </div>
           </header>
 
-          <JournalNavigation view={view} onNavigate={navigate} />
+          {native && <JournalNavigation view={view} onNavigate={navigate} />}
 
           <UpdateBanner theme={t} />
           <OfflineBanner theme={t} />
@@ -522,7 +528,16 @@ export default function App() {
                 onAdd={handleAddCheckin} onDelete={handleDeleteCheckin} onSavePaletteEntry={handleSavePaletteEntry}
                 customizing={customizing} onToggleCustomize={() => setCustomizing((open) => !open)}
               />
-              <button className="journal-text-button" onClick={() => { setJournalDate(todayKey); navigate("journal"); }}>
+              <button className="journal-text-button" onClick={() => {
+                setJournalDate(todayKey);
+                if (native) {
+                  navigate("journal");
+                } else {
+                  const heading = document.getElementById("journal-heading");
+                  heading?.focus({ preventScroll: true });
+                  heading?.scrollIntoView({ block: "start" });
+                }
+              }}>
                 Write in your journal →
               </button>
               {showCheckin && (
@@ -552,8 +567,8 @@ export default function App() {
               </section>
             </div>
 
-            <section className="workspace-journal" hidden={view !== "journal"} aria-labelledby="journal-heading">
-              <h1 id="journal-heading">Journal</h1>
+            <section className="workspace-journal" hidden={native && view !== "journal"} aria-labelledby="journal-heading">
+              <h1 id="journal-heading" tabIndex={native ? undefined : -1}>Journal</h1>
               <JournalView theme={t} entries={journalEntries} checkins={checkins}
                 selectedDate={journalDate} onChangeDate={setJournalDate}
                 onCreateEntry={handleCreateJournalEntry} onUpdateEntry={handleUpdateJournalEntry}

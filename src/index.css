@@ -119,6 +119,7 @@ input[type="range"] {
   display: grid;
   place-items: center;
   overflow: hidden;
+  background: var(--splash-background);
   transition: opacity 560ms ease;
 }
 
@@ -735,3 +736,82 @@ input[type="range"] {
 }
 
 .task-row[data-completed="true"] .intention-name { color: var(--muted); }
+
+/* The web workspace has one scrollable document. Native keeps its focused tabs. */
+.journal-app[data-platform="web"] .journal-shell {
+  padding-bottom: max(44px, env(safe-area-inset-bottom));
+}
+
+.journal-app[data-platform="web"] :is(.workspace-rhythm, .workspace-history, .workspace-week) {
+  display: block;
+}
+
+.journal-app[data-platform="web"] .workspace-records {
+  display: grid;
+  gap: 24px;
+}
+
+.journal-app[data-platform="web"] .workspace-journal {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  padding-top: clamp(20px, 4vw, 40px);
+  border-top: 1px solid var(--line);
+}
+
+.journal-app[data-platform="web"] #journal-heading { scroll-margin-top: 16px; }
+
+@media (max-width: 719px) {
+  .journal-app[data-platform="web"] .focused-heading { display: block; }
+  html:has(.journal-app[data-platform="web"]) { scroll-padding-block-end: 0; }
+}
+
+.splash-web-brand { display: none; }
+
+@keyframes reveal-web-wordmark {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 720px) and (min-aspect-ratio: 4/3) {
+  .splash-screen[data-layout="web"] { background: #f8f5ee; }
+  .splash-screen[data-layout="web"] :is(.splash-art, .splash-fallback) { display: none; }
+  .splash-screen[data-layout="web"]::before,
+  .splash-screen[data-layout="web"]::after {
+    content: "";
+    position: absolute;
+    background-image: url("./assets/splash-watercolor.webp");
+    background-size: cover;
+    opacity: .54;
+  }
+  .splash-screen[data-layout="web"]::before {
+    inset: 0 39% 0 0;
+    background-position: left 15%;
+    mask-image: linear-gradient(90deg, #000 20%, transparent 93%);
+  }
+  .splash-screen[data-layout="web"]::after {
+    inset: 0 0 0 39%;
+    background-position: right 92%;
+    mask-image: linear-gradient(270deg, #000 20%, transparent 93%);
+  }
+  .splash-web-brand {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    z-index: 1;
+    width: min(30vw, 300px);
+    color: #303448;
+    text-align: center;
+    animation: reveal-web-wordmark 360ms ease 180ms both;
+  }
+  .splash-web-wordmark {
+    padding-inline-start: .28em;
+    font: 500 clamp(25px, 2.4vw, 42px) / 1.15 var(--font-display);
+    letter-spacing: .28em;
+    text-transform: uppercase;
+  }
+  .splash-web-brand svg { width: min(100%, 240px); height: auto; stroke-width: 2.4; stroke-linecap: round; }
+  .splash-web-brand p {
+    margin: 0;
+    font: italic 500 clamp(14px, 1.15vw, 19px) / 1.25 var(--font-display);
+  }
+}

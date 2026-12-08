@@ -34,6 +34,7 @@ import OfflineBanner from "./components/OfflineBanner.jsx";
 import JournalView from "./components/JournalView.jsx";
 import YourRhythm from "./components/YourRhythm.jsx";
 import PrivacyPanel from "./components/PrivacyPanel.jsx";
+import WebDashboard from "./components/WebDashboard.jsx";
 
 // Real clock: HOURS runs 5..23, Mon = 0.
 function clockNow() {
@@ -450,6 +451,76 @@ export default function App() {
   const statusLabel = saveStatus === "saving" ? "Saving…" : saveStatus === "error" ? "Save failed"
     : saveStatus === "saved" ? (supabaseReady ? "Synced" : "Saved") : "";
 
+  const greeting = (
+    <div className="workspace-greeting">
+      <time dateTime={todayKey}>{fullDate}</time>
+      <h1>A little space for today.</h1>
+      <p>Life has a rhythm. Find yours.</p>
+    </div>
+  );
+
+  const today = (
+    <div className="workspace-today">
+      <InstallPrompt theme={t} mode={mode} />
+      <time className="today-date" dateTime={todayKey}>{fullDate}</time>
+      <ColorCheckIn
+        theme={t} mode={mode} palette={palette} todaysGroups={todaysColorGroups}
+        onAdd={handleAddCheckin} onDelete={handleDeleteCheckin} onSavePaletteEntry={handleSavePaletteEntry}
+        customizing={customizing} onToggleCustomize={() => setCustomizing((open) => !open)}
+      />
+      <button className="journal-text-button" onClick={() => {
+        setJournalDate(todayKey);
+        if (native) {
+          navigate("journal");
+        } else {
+          const heading = document.getElementById("journal-heading");
+          heading?.focus({ preventScroll: true });
+          heading?.scrollIntoView({ block: "start" });
+        }
+      }}>
+        Write in your journal →
+      </button>
+      {showCheckin && (
+        <CheckIn theme={t} onAnswer={learnFromCheckin}
+          onDismiss={() => setCheckinDismissed((d) => [...d, checkinSlot])} />
+      )}
+    </div>
+  );
+
+  const rhythm = (
+    <section className="workspace-rhythm" aria-label="Energy and intentions">
+      <h1 className="focused-heading">Your rhythm</h1>
+      {energyBlock}
+      {tasksBlock}
+    </section>
+  );
+
+  const records = (
+    <div className="workspace-records">
+      <section className="workspace-history" aria-labelledby="history-heading">
+        <h2 id="history-heading">A month in color</h2>
+        <ColorCalendar theme={t} checkins={checkins} month={calendarMonth}
+          onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
+          onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
+          onDeleteGroup={handleDeleteCheckin} />
+        <p className="history-note">Every color belongs here.</p>
+      </section>
+      <section className="workspace-week" aria-label="Weekly rhythm">
+        <YourRhythm theme={t} weekLog={weekLog} onReset={supabaseReady ? null : resetAll} />
+      </section>
+    </div>
+  );
+
+  const journal = (
+    <section className="workspace-journal" hidden={native && view !== "journal"} aria-labelledby="journal-heading">
+      <h1 id="journal-heading" tabIndex={native ? undefined : -1}>Journal</h1>
+      <JournalView theme={t} entries={journalEntries} checkins={checkins}
+        selectedDate={journalDate} onChangeDate={setJournalDate}
+        onCreateEntry={handleCreateJournalEntry} onUpdateEntry={handleUpdateJournalEntry}
+        onDeleteEntry={handleDeleteJournalEntry} />
+    </section>
+  );
+
   return (
     <>
       {splash}
@@ -501,69 +572,17 @@ export default function App() {
           <UpdateBanner theme={t} />
           <OfflineBanner theme={t} />
 
-          <main className="journal-workspace" data-view={view} aria-label="Tideline journal">
-            {view === "today" && (
-              <div className="workspace-greeting">
-                <time dateTime={todayKey}>{fullDate}</time>
-                <h1>A little space for today.</h1>
-                <p>Life has a rhythm. Find yours.</p>
-              </div>
-            )}
-
-            <div className="workspace-today">
-              <InstallPrompt theme={t} mode={mode} />
-              <time className="today-date" dateTime={todayKey}>{fullDate}</time>
-              <ColorCheckIn
-                theme={t} mode={mode} palette={palette} todaysGroups={todaysColorGroups}
-                onAdd={handleAddCheckin} onDelete={handleDeleteCheckin} onSavePaletteEntry={handleSavePaletteEntry}
-                customizing={customizing} onToggleCustomize={() => setCustomizing((open) => !open)}
-              />
-              <button className="journal-text-button" onClick={() => {
-                setJournalDate(todayKey);
-                if (native) {
-                  navigate("journal");
-                } else {
-                  const heading = document.getElementById("journal-heading");
-                  heading?.focus({ preventScroll: true });
-                  heading?.scrollIntoView({ block: "start" });
-                }
-              }}>
-                Write in your journal →
-              </button>
-              {showCheckin && (
-                <CheckIn theme={t} onAnswer={learnFromCheckin}
-                  onDismiss={() => setCheckinDismissed((d) => [...d, checkinSlot])} />
-              )}
-            </div>
-
-            <section className="workspace-rhythm" aria-label="Energy and intentions">
-              <h1 className="focused-heading">Your rhythm</h1>
-              {energyBlock}
-              {tasksBlock}
-            </section>
-
-            <div className="workspace-records">
-              <section className="workspace-history" aria-labelledby="history-heading">
-                <h2 id="history-heading">A month in color</h2>
-                <ColorCalendar theme={t} checkins={checkins} month={calendarMonth}
-                  onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
-                  onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
-                  onDeleteGroup={handleDeleteCheckin} />
-                <p className="history-note">Every color belongs here.</p>
-              </section>
-              <section className="workspace-week" aria-label="Weekly rhythm">
-                <YourRhythm theme={t} weekLog={weekLog} onReset={supabaseReady ? null : resetAll} />
-              </section>
-            </div>
-
-            <section className="workspace-journal" hidden={native && view !== "journal"} aria-labelledby="journal-heading">
-              <h1 id="journal-heading" tabIndex={native ? undefined : -1}>Journal</h1>
-              <JournalView theme={t} entries={journalEntries} checkins={checkins}
-                selectedDate={journalDate} onChangeDate={setJournalDate}
-                onCreateEntry={handleCreateJournalEntry} onUpdateEntry={handleUpdateJournalEntry}
-                onDeleteEntry={handleDeleteJournalEntry} />
-            </section>
-          </main>
+          {native ? (
+            <main className="journal-workspace" data-view={view} aria-label="Tideline journal">
+              {view === "today" && greeting}
+              {today}
+              {rhythm}
+              {records}
+              {journal}
+            </main>
+          ) : (
+            <WebDashboard greeting={greeting} blocks={{ today, rhythm, records, journal }} />
+          )}
         </div>
       </div>
       {showPrivacy && (

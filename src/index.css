@@ -760,6 +760,32 @@ input[type="range"] {
 
 .journal-app[data-platform="web"] #journal-heading { scroll-margin-top: 16px; }
 
+@media (min-width: 720px) {
+  .journal-app[data-platform="web"] .journal-workspace {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .journal-app[data-platform="web"] .workspace-records {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .journal-app[data-platform="web"] .workspace-journal {
+    grid-column: auto;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (min-width: 1320px) {
+  .journal-app[data-platform="web"] .journal-shell { width: min(100%, 1720px); }
+
+  .journal-app[data-platform="web"] .journal-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 1.12fr);
+  }
+}
+
 @media (max-width: 719px) {
   .journal-app[data-platform="web"] .focused-heading { display: block; }
   html:has(.journal-app[data-platform="web"]) { scroll-padding-block-end: 0; }

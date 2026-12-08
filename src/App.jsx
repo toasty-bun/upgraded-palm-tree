@@ -495,20 +495,21 @@ export default function App() {
     </section>
   );
 
-  const records = (
-    <div className="workspace-records">
-      <section className="workspace-history" aria-labelledby="history-heading">
-        <h2 id="history-heading">A month in color</h2>
-        <ColorCalendar theme={t} checkins={checkins} month={calendarMonth}
-          onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
-          onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
-          onDeleteGroup={handleDeleteCheckin} />
-        <p className="history-note">Every color belongs here.</p>
-      </section>
-      <section className="workspace-week" aria-label="Weekly rhythm">
-        <YourRhythm theme={t} weekLog={weekLog} onReset={supabaseReady ? null : resetAll} />
-      </section>
-    </div>
+  const history = (
+    <section className="workspace-history" aria-labelledby="history-heading">
+      <h2 id="history-heading">A month in color</h2>
+      <ColorCalendar theme={t} checkins={checkins} month={calendarMonth}
+        onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
+        onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
+        onDeleteGroup={handleDeleteCheckin} />
+      <p className="history-note">Every color belongs here.</p>
+    </section>
+  );
+
+  const week = (
+    <section className="workspace-week" aria-label="Weekly rhythm">
+      <YourRhythm theme={t} weekLog={weekLog} onReset={supabaseReady ? null : resetAll} />
+    </section>
   );
 
   const journal = (
@@ -577,11 +578,26 @@ export default function App() {
               {view === "today" && greeting}
               {today}
               {rhythm}
-              {records}
+              <div className="workspace-records">
+                {history}
+                {week}
+              </div>
               {journal}
             </main>
           ) : (
-            <WebDashboard greeting={greeting} blocks={{ today, rhythm, records, journal }} />
+            <WebDashboard greeting={greeting} blocks={{
+              today,
+              energy: (
+                <section className="workspace-rhythm" aria-label="Energy">
+                  <h1 className="focused-heading">Your rhythm</h1>
+                  {energyBlock}
+                </section>
+              ),
+              journal,
+              intentions: tasksBlock,
+              history,
+              week,
+            }} />
           )}
         </div>
       </div>

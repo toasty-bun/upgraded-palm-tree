@@ -746,18 +746,7 @@ input[type="range"] {
   display: block;
 }
 
-.journal-app[data-platform="web"] .workspace-records {
-  display: grid;
-  gap: 24px;
-}
-
-.journal-app[data-platform="web"] .workspace-journal {
-  grid-column: 1 / -1;
-  margin-top: 12px;
-  padding-top: clamp(20px, 4vw, 40px);
-  border-top: 1px solid var(--line);
-}
-
+.dashboard-panel > .workspace-intentions { margin-top: 0; }
 .journal-app[data-platform="web"] #journal-heading { scroll-margin-top: 16px; }
 
 .dashboard-header {
@@ -814,24 +803,13 @@ input[type="range"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .journal-app[data-platform="web"] .workspace-records {
-    grid-column: auto;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .journal-app[data-platform="web"] .workspace-journal {
-    grid-column: auto;
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-  }
 }
 
-@media (min-width: 1320px) {
+@media (min-width: 1080px) {
   .journal-app[data-platform="web"] .journal-shell { width: min(100%, 1720px); }
 
   .journal-app[data-platform="web"] .journal-workspace {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

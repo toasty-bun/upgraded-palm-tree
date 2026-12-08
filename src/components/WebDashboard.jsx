@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 
 const labels = {
   today: "Check-in",
-  rhythm: "Energy and intentions",
-  records: "History and weekly rhythm",
+  energy: "Energy",
   journal: "Journal",
+  intentions: "Intentions",
+  history: "Color calendar",
+  week: "Weekly rhythm",
 };
 const defaultOrder = Object.keys(labels);
 const storageKey = "tideline-web-dashboard-order-v1";
@@ -13,7 +15,12 @@ function loadOrder() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (Array.isArray(saved)) {
-      const known = [...new Set(saved.filter((id) => defaultOrder.includes(id)))];
+      const cards = saved.flatMap((id) => {
+        if (id === "rhythm") return ["energy", "intentions"];
+        if (id === "records") return ["history", "week"];
+        return [id];
+      });
+      const known = [...new Set(cards.filter((id) => defaultOrder.includes(id)))];
       return [...known, ...defaultOrder.filter((id) => !known.includes(id))];
     }
   } catch {

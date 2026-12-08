@@ -31,4 +31,9 @@ export function applyThemeVars(theme) {
   const root = document.documentElement;
   root.style.setProperty("--accent", theme.accent);
   root.style.setProperty("--ink-faint", theme.inkFaint);
+  root.style.colorScheme = theme === THEMES.dark ? "dark" : "light";
+  root.style.backgroundColor = theme.bg;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    meta.content = theme.bg;
+  }
 }

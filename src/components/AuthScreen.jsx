@@ -35,12 +35,9 @@ export default function AuthScreen({ theme: t, mode }) {
         <div className="mono" style={{ fontSize: 11, letterSpacing: "0.22em", color: t.accentText, marginBottom: 16 }}>
           TIDELINE
         </div>
-        <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.01em", margin: "0 0 10px", lineHeight: 1.3 }}>
+        <h1 style={{ fontSize: 26, fontWeight: 500, letterSpacing: "-0.01em", margin: "0 0 24px", lineHeight: 1.3 }}>
           Sign in to keep your rhythm.
         </h1>
-        <p style={{ margin: "0 0 28px", fontSize: 15, color: t.inkSoft, fontWeight: 300, lineHeight: 1.6 }}>
-          Enter your email and we'll send a link. No password needed.
-        </p>
 
         {status === "sent" ? (
           <div role="status" style={{ padding: "16px 18px", borderRadius: 12, background: t.accentSoft, fontSize: 14, lineHeight: 1.6 }}>

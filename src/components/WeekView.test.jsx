@@ -7,7 +7,7 @@ describe("WeekView empty state", () => {
   it("shows the intentional empty state when there's no activity yet", () => {
     render(<WeekView theme={THEMES.light} weekLog={[]} />);
     expect(screen.getByText("Your rhythm starts here.")).toBeInTheDocument();
-    expect(screen.getByText(/patterns will begin to take shape here/)).toBeInTheDocument();
+    expect(screen.getByText(/No completed tasks this week/)).toBeInTheDocument();
     // The real weekly chart/cards should not render in this state.
     expect(screen.queryByText("Deep sessions")).not.toBeInTheDocument();
   });

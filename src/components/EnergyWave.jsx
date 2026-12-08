@@ -48,9 +48,6 @@ export default function EnergyWave({
         </button>
       </div>
 
-      <p style={{ margin: "0 16px 2px", fontSize: 12.5, fontWeight: 300, color: t.inkSoft, lineHeight: 1.5 }}>
-        A rough guide that nudges itself from what you check in and finish — not a verdict, and always adjustable.
-      </p>
       <p className="mono" style={{ margin: "0 16px 14px", fontSize: 10.5, letterSpacing: "0.04em", color: t.inkFaint }}>
         {summary}
       </p>

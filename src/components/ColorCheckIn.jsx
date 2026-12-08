@@ -43,7 +43,6 @@ export default function ColorCheckIn({
     <section className="emotion-checkin" aria-labelledby="emotion-heading">
       <h1 id="emotion-heading">How are you <em>feeling today?</em></h1>
       <div className="emotion-intro">
-        <p>You don't have to find the right words.</p>
         <button id="customize-palette" className="journal-text-button" aria-expanded={Boolean(customizing)} onClick={onToggleCustomize}>
           {customizing ? "Done" : "Customize"}
         </button>

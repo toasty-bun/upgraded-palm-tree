@@ -381,10 +381,6 @@ export default function App() {
 
   const energyBlock = (
     <>
-      <p className="mono" style={{ fontSize: 10.5, letterSpacing: "0.1em", color: t.inkFaint, margin: "0 0 10px" }}>
-        Schedule with your energy, not the clock
-      </p>
-
       <EnergyWave
         theme={t}
         curve={curve}
@@ -420,26 +416,20 @@ export default function App() {
   );
 
   const tasksBlock = (
-    <>
-      <div style={{ display: "flex", alignItems: "center", margin: "16px 0" }}>
-        {selTask ? (
-          <p style={{ margin: 0, fontSize: 14, color: t.inkSoft, fontWeight: 300 }}>
-            <span style={{ color: selColor, fontWeight: 500 }}>{EFFORT[selTask.effort].label}</span>
-            {" — "}
-            {windows.length ? (
-              <>best at <span className="mono" style={{ color: t.ink }}>
-                {windows.map(([a, b]) => `${fmtHour(HOURS[a])}–${fmtHour(HOURS[b])}`).join(", ")}
-              </span></>
-            ) : (
-              "no window today. Consider tomorrow morning, or lower the effort level."
-            )}
-          </p>
-        ) : (
-          <p style={{ margin: 0, fontSize: 14, color: t.inkFaint, fontWeight: 300 }}>
-            Select a task to see when it fits your energy. Check one off to teach your curve.
-          </p>
-        )}
-      </div>
+    <div className="workspace-intentions">
+      {selTask && (
+        <p style={{ margin: "0 0 16px", fontSize: 14, color: t.inkSoft, fontWeight: 300 }}>
+          <span style={{ color: selColor, fontWeight: 500 }}>{EFFORT[selTask.effort].label}</span>
+          {" — "}
+          {windows.length ? (
+            <>best at <span className="mono" style={{ color: t.ink }}>
+              {windows.map(([a, b]) => `${fmtHour(HOURS[a])}–${fmtHour(HOURS[b])}`).join(", ")}
+            </span></>
+          ) : (
+            "no matching window today"
+          )}
+        </p>
+      )}
 
       <TaskList
         theme={t}
@@ -451,7 +441,7 @@ export default function App() {
         onAdd={addTask}
         leavingIds={leavingIds}
       />
-    </>
+    </div>
   );
 
   const fullDate = new Date(`${todayKey}T12:00:00`).toLocaleDateString(undefined, {
@@ -555,7 +545,6 @@ export default function App() {
             <div className="workspace-records">
               <section className="workspace-history" aria-labelledby="history-heading">
                 <h2 id="history-heading">A month in color</h2>
-                <p className="section-copy">A visual reflection of your emotional rhythm.</p>
                 <ColorCalendar theme={t} checkins={checkins} month={calendarMonth}
                   onPrevMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
                   onNextMonth={() => setCalendarMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}

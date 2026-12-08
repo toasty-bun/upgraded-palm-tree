@@ -60,7 +60,7 @@ export default function PaletteEditor({ theme: t, mode, palette, onSave }) {
   return (
     <div>
       <p style={{ margin: "0 0 12px", fontSize: 12.5, fontWeight: 300, color: t.inkSoft, lineHeight: 1.5 }}>
-        Rename, recolor, or archive any swatch — past check-ins keep the color and name they had when you recorded them.
+        Past check-ins keep their original names and colors.
       </p>
 
       {palette.map((c) => (

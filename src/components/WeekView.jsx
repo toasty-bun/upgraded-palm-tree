@@ -5,26 +5,21 @@ import WatercolorDot from "./WatercolorDot.jsx";
 export default function WeekView({ theme: t, weekLog }) {
   const stats = useMemo(() => summarizeWeek(weekLog), [weekLog]);
   const max = Math.max(...stats.counts, 1);
-  const rhythmNote = (
-    <p className="week-note">These are observations, not grades. A quiet day can be exactly what a week needs.
-      Completions you log under Today's intentions land here automatically.</p>
-  );
 
   if (!stats.hasData) {
     return (
       <section className="week-sheet week-landscape soft-in">
         <h2>Your rhythm starts here.</h2>
-        <p className="week-note">As you move through your days, your patterns will begin to take shape here.</p>
-        {rhythmNote}
+        <p className="week-note">No completed tasks this week.</p>
       </section>
     );
   }
 
   const observations = [
-    stats.avgDeepHour != null && ["Deep work center", fmtHour(stats.avgDeepHour), "When your deep focus tends to land."],
-    ["Fullest day", stats.bestDay, "Most completions this week."],
-    ["Quietest day", stats.quietDay, "Lightest day, maybe by design."],
-    ["Deep sessions", stats.totalDeep, "Deep-focus tasks finished."],
+    stats.avgDeepHour != null && ["Deep work center", fmtHour(stats.avgDeepHour)],
+    ["Fullest day", stats.bestDay],
+    ["Quietest day", stats.quietDay],
+    ["Deep sessions", stats.totalDeep],
   ].filter(Boolean);
 
   return (
@@ -52,14 +47,13 @@ export default function WeekView({ theme: t, weekLog }) {
         ))}
       </ul>
       <dl className="week-observations">
-        {observations.map(([label, value, note]) => (
+        {observations.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd><strong>{value}</strong><span>{note}</span></dd>
+            <dd><strong>{value}</strong></dd>
           </div>
         ))}
       </dl>
-      {rhythmNote}
     </section>
   );
 }

@@ -354,13 +354,13 @@ input[type="range"] {
 .journal-workspace h1 { font-size: clamp(30px, 5vw, 40px); }
 .journal-workspace h2 { font-size: clamp(22px, 3vw, 27px); }
 .workspace-greeting time, .today-date { display: block; margin-bottom: 9px; color: var(--muted); font-size: 13px; letter-spacing: .04em; }
-.workspace-greeting p, .section-copy { margin: 0 0 16px; color: var(--ink-soft); line-height: 1.5; }
+.workspace-greeting p { margin: 0 0 16px; color: var(--ink-soft); line-height: 1.5; }
 .workspace-journal .reflection-sheet { margin: 16px 0 20px; }
 .workspace-journal .journal-writing { min-height: 9rem; }
 
 .emotion-checkin h1 em { display: block; font-weight: inherit; }
-.emotion-intro { justify-content: space-between; align-items: baseline; }
-.emotion-intro p { margin: 0; color: var(--ink-soft); line-height: 1.45; }
+.emotion-intro { justify-content: flex-end; }
+.workspace-intentions { margin-top: 16px; }
 .journal-text-button { min-height: 44px; padding: 4px 0; font-weight: 600; }
 
 .emotion-grid {
@@ -640,12 +640,12 @@ input[type="range"] {
 .week-legend li { display: flex; align-items: center; gap: 4px; }
 .week-observations { margin: 18px 0; }
 .week-observations > div { border-top: 1px solid var(--line); padding: 10px 0; }
-.week-observations dt, .week-observations dd span, .week-note {
+.week-observations dt, .week-note {
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.5;
 }
-.week-observations dd { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+.week-observations dd { margin: 2px 0 0; }
 .week-observations dd strong { font: 500 19px / 1.2 var(--font-display); }
 .week-note { margin: 12px 0 0; }
 

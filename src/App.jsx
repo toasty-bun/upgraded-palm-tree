@@ -34,6 +34,7 @@ import OfflineBanner from "./components/OfflineBanner.jsx";
 import JournalView from "./components/JournalView.jsx";
 import YourRhythm from "./components/YourRhythm.jsx";
 import PrivacyPanel from "./components/PrivacyPanel.jsx";
+import LoadErrorScreen from "./components/LoadErrorScreen.jsx";
 
 // Real clock: HOURS runs 5..23, Mon = 0.
 function clockNow() {
@@ -55,6 +56,11 @@ export default function App() {
   const t = THEMES[mode];
 
   const [loaded, setLoaded] = useState(false);
+  // Set when loading saved state failed. While it's set nothing is saved, so
+  // a bad connection can't write empty data over the real row.
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loading, setLoading] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   const [chronotype, setChronotype] = useState(null);
   const [curve, setCurve] = useState(CURVES.between);
@@ -122,18 +128,32 @@ export default function App() {
   const signOut = async () => {
     await supabase.auth.signOut();
     setLoaded(false);
+    setLoadError(false);
     setOnboarded(false);
     setSelected(null);
     setView(HOME_VIEW);
     setCustomizing(false);
   };
 
-  // ---------- Load (once per signed-in user) ----------
+  // ---------- Load (once per signed-in user, again on retry) ----------
+  // Saving stays off (loaded === false) until this load has succeeded. A
+  // failed load shows the retry screen; it is never treated as a new account.
   useEffect(() => {
     if (supabaseReady && !userId) return;
     let cancelled = false;
+    setLoaded(false);
+    setLoading(true);
     (async () => {
-      const s = await loadState();
+      let s;
+      try {
+        s = await loadState();
+      } catch {
+        if (!cancelled) {
+          setLoadError(true);
+          setLoading(false);
+        }
+        return;
+      }
       if (cancelled) return;
       if (s) {
         if (s.curve) setCurve(s.curve);
@@ -150,10 +170,12 @@ export default function App() {
         setTasks([]);
         setWeekLog([]);
       }
+      setLoadError(false);
+      setLoading(false);
       setLoaded(true);
     })();
     return () => { cancelled = true; };
-  }, [userId]);
+  }, [userId, loadAttempt]);
 
   // Color tracking and journaling have their own tables, so they load
   // independently of `states`.
@@ -362,13 +384,28 @@ export default function App() {
     <Splash
       theme={t}
       web={!native}
-      ready={session !== undefined && (supabaseReady ? !userId || loaded : loaded)}
+      ready={session !== undefined && (loadError || (supabaseReady ? !userId || loaded : loaded))}
       onDone={() => setSplashDone(true)}
     />
   );
 
   if (supabaseReady && session === null) {
     return <>{splash}<AuthScreen theme={t} mode={mode} /></>;
+  }
+
+  if (loadError) {
+    return (
+      <>
+        {splash}
+        <LoadErrorScreen
+          theme={t}
+          mode={mode}
+          retrying={loading}
+          onRetry={() => setLoadAttempt((n) => n + 1)}
+          onSignOut={supabaseReady ? signOut : null}
+        />
+      </>
+    );
   }
 
   if (session === undefined || !loaded) {

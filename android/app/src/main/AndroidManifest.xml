@@ -28,7 +28,9 @@
               custom-scheme approach (Phase 4 plan, Option A) — works with
               no developer account; Universal Links (Option B) can replace
               this later once tidelineapp.com hosts the required
-              .well-known association files.
+              .well-known association files. Native sign-in uses Supabase's
+              PKCE flow, so this link carries only a one-time code that is
+              useless to any other app that registers the same scheme.
             -->
             <intent-filter android:autoVerify="false">
                 <action android:name="android.intent.action.VIEW" />
